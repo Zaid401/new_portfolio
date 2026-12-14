@@ -30,7 +30,9 @@ export async function posts(admin = false) {
         ? "ORDER BY updated DESC"
         : "WHERE published <= CAST(strftime('%s','now') AS INTEGER)*1000 ORDER BY published DESC"),
   );
-  return rows as unknown as Omit<Post, "body">[];
+  // Drop libSQL's non-enumerable column indexes and length before React serialization.
+  const summaries = rows as unknown as Omit<Post, "body">[];
+  return summaries.map((row) => ({ ...row }));
 }
 export async function post(id: string, admin = false) {
   const db = await database();
