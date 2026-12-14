@@ -8,8 +8,9 @@ export async function send(_: string, form: FormData) {
     !name ||
     !subject ||
     !message ||
-    !/^\S+@[^@\s]+\.\S+$/.test(email) ||
-    (phone && !/^[+\d(). -]{7,32}$/.test(phone)) ||
+    (email && !/^\S+@[^@\s]+\.\S+$/.test(email)) ||
+    !/^\+?[\d(). -]+$/.test(phone) ||
+    !/^\d{7,15}$/.test(phone.replace(/\D/g, "")) ||
     fields.some((s, i) => s.length > [100, 254, 32, 120, 150, 4000][i])
   )
     return "Check your contact details and include a short project brief.";

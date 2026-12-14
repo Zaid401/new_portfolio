@@ -26,7 +26,7 @@ export default function Enquiry({
     return (
       <div className="glass enquiry" role="status">
         <h3>Thanks for reaching out.</h3>I’ve received your project details and
-        will reply by email.<a href="/">Return to portfolio ↗</a>
+        will be in touch soon.<a href="/">Return to portfolio ↗</a>
       </div>
     );
   return (
@@ -44,25 +44,27 @@ export default function Enquiry({
           <input name="name" autoComplete="name" required maxLength={100} />
         </label>
         <label>
-          Email address
+          Email address (optional)
           <input
             type="email"
             name="email"
             autoComplete="email"
             maxLength={254}
-            required
           />
         </label>
       </div>
       <div className="pair">
         <label>
-          Phone (optional)
+          Phone number
           <input
             type="tel"
+            required
             name="phone"
             autoComplete="tel"
             maxLength={32}
             minLength={7}
+            pattern={String.raw`(?=(?:\D*\d){7,15}\D*$)\+?[0-9\(\) .\-]+`}
+            title="Enter 7 to 15 digits, including your country code if needed"
           />
         </label>
         <label>

@@ -6,7 +6,19 @@ import { ProgressTrack } from "@/components/base/progress/progress";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { database } from "@/lib/db";
 import { authenticated, login, logout, toggle } from "./actions";
-import Daily from "./Charts";
+import { FlowChart, MiniCharts } from "./Charts";
+import {
+  RiHome4Line,
+  RiBarChartBoxLine,
+  RiCursorLine,
+  RiInboxLine,
+  RiSpeedUpLine,
+  RiUserLine,
+  RiPagesLine,
+  RiLogoutBoxLine,
+  RiArrowRightUpLine,
+  RiSearchLine,
+} from "@remixicon/react";
 import "./desk.css";
 
 export const metadata = {
@@ -15,7 +27,7 @@ export const metadata = {
   referrer: "no-referrer",
 };
 const panel =
-  "rounded-3xl border border-border-button-default bg-background-primary-default p-6 grid gap-4 min-w-0 content-start";
+  "rounded-2xl bg-background-secondary-default p-4 grid gap-4 min-w-0 content-start";
 const date = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
   dateStyle: "medium",
@@ -54,11 +66,13 @@ async function Dashboard({
   days,
   provider,
   skip,
+  search,
 }: {
   slug: string;
   days: number;
   provider: string;
   skip: number;
+  search: string;
 }) {
   const db = await database();
   const start =
@@ -83,28 +97,61 @@ async function Dashboard({
       total: Number(r.total),
     }));
   };
-  const [daily, pages, sources, buttons, speed, inbox, count] =
-    await Promise.all([
-      db.execute({
-        sql:
-          "SELECT date(created/1000,'unixepoch','+330 minutes') AS day,count(distinct visitor) AS visitors,count(*) AS views" +
-          filter +
-          " GROUP BY day",
-        args,
-      }),
-      ranking("page"),
-      ranking("source"),
-      ranking("page || ' · ' || label || ' · ' || source", true),
-      db.execute({
-        sql: "SELECT label,page,avg(value) AS mean,count(*) AS n FROM events WHERE kind='speed' AND created>=? GROUP BY label,page",
-        args: [start],
-      }),
-      db.execute({
-        sql: "SELECT * FROM enquiries ORDER BY created DESC LIMIT 20 OFFSET ?",
-        args: [skip],
-      }),
-      db.execute("SELECT count(*) AS n FROM enquiries"),
-    ]);
+  const match =
+    " WHERE instr(lower(name||' '||subject||' '||phone||' '||email||' '||company),lower(?))>0";
+  const [
+    flows,
+    bins,
+    clicks,
+    daily,
+    pages,
+    sources,
+    buttons,
+    speed,
+    inbox,
+    count,
+  ] = await Promise.all([
+    db.execute({
+      sql: "SELECT source,page,count(*) n" + filter + " GROUP BY source,page",
+      args,
+    }),
+    db.execute({
+      sql:
+        "SELECT ((cast(strftime('%w',created/1000,'unixepoch','+330 minutes') as integer)+6)%7)*12+cast(strftime('%H',created/1000,'unixepoch','+330 minutes') as integer)/2 slot,count(*) n" +
+        filter +
+        " GROUP BY slot",
+      args,
+    }),
+    db.execute({
+      sql: "SELECT count(*) n FROM events WHERE kind='click' AND created>=?",
+      args: [start],
+    }),
+    db.execute({
+      sql:
+        "SELECT date(created/1000,'unixepoch','+330 minutes') AS day,count(distinct visitor) AS visitors,count(*) AS views" +
+        filter +
+        " GROUP BY day",
+      args,
+    }),
+    ranking("page"),
+    ranking("source"),
+    ranking("page || ' · ' || label || ' · ' || source", true),
+    db.execute({
+      sql: "SELECT label,page,avg(value) AS mean,count(*) AS n FROM events WHERE kind='speed' AND created>=? GROUP BY label,page",
+      args: [start],
+    }),
+    db.execute({
+      sql:
+        "SELECT * FROM enquiries" +
+        match +
+        " ORDER BY created DESC LIMIT 20 OFFSET ?",
+      args: [search, skip],
+    }),
+    db.execute({
+      sql: "SELECT count(*) AS n FROM enquiries" + match,
+      args: [search],
+    }),
+  ]);
   const rows = Array.from({ length: days }, (_, i) => {
     const day = new Date(start + offset + i * dayMs).toISOString().slice(0, 10);
     const row = daily.rows.find((r) => r.day === day);
@@ -115,122 +162,221 @@ async function Dashboard({
     };
   });
   const total = Number(count.rows[0].n);
-  const query = "?days=" + days + "&feed=" + provider;
+  const query =
+    "?days=" +
+    days +
+    "&feed=" +
+    provider +
+    "&search=" +
+    encodeURIComponent(search);
+
+  const links = flows.rows.map((r) => ({
+    source: String(r.source),
+    page: String(r.page),
+    n: Number(r.n),
+  }));
+  const hours = Array(84).fill(0);
+  for (const r of bins.rows) hours[Number(r.slot)] = Number(r.n);
+  const views = rows.reduce((sum, row) => sum + row.views, 0);
+  const kpis = [
+    [RiUserLine, "Visitors today", rows.at(-1)?.visitors],
+    [RiPagesLine, "Page views", views],
+    [RiCursorLine, "Site clicks", Number(clicks.rows[0].n)],
+    [
+      RiInboxLine,
+      search ? "Matching enquiries" : "Enquiries · all time",
+      total,
+    ],
+  ] as const;
   return (
-    <div className="mx-auto grid max-w-6xl gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="text-title-1-medium">Portfolio overview</div>
+    <div className="workspace" id="overview">
+      <aside>
+        <a href="/" className="brand-link">
+          <RiHome4Line size={16} />
+          Home
+          <RiArrowRightUpLine size={14} />
+        </a>
+        <div className="identity">
+          <i>LS</i>Lakshay Saxena
+        </div>
+        <a href="#lookup">
+          <RiSearchLine size={16} />
+          Search enquiries
+        </a>
+        <a href="#overview">
+          <RiBarChartBoxLine size={16} />
+          Overview
+        </a>
+        <a href="#traffic">
+          <RiPagesLine size={16} />
+          Traffic
+        </a>
+        <a href="#clicks">
+          <RiCursorLine size={16} />
+          Button clicks
+        </a>
+        <a href="#speed">
+          <RiSpeedUpLine size={16} />
+          Speed Insights
+        </a>
+        <a href="#inbox">
+          <RiInboxLine size={16} />
+          Enquiries <Counter>{total}</Counter>
+        </a>
         <form action={logout.bind(null, slug)}>
-          <Button variant="secondary" type="submit">
+          <Button variant="ghost" type="submit">
+            <RiLogoutBoxLine size={16} />
             Sign out
           </Button>
         </form>
-      </div>
-      <div className="flex flex-wrap gap-4 items-center">
-        <a href={"?days=" + days + "&feed=site"}>Site activity</a>
-        <a href={"?days=" + days + "&feed=vercel"}>Vercel Analytics</a>
-        <a href={"?days=" + (days === 7 ? 30 : 7) + "&feed=" + provider}>
-          Show {days === 7 ? 30 : 7} days
-        </a>
-        <a href="#inbox">
-          Enquiries <Counter color="primary">{total}</Counter>
-        </a>
-      </div>
-      <section className={panel}>
-        <div className="text-headline-medium">
-          {provider === "site"
-            ? "Site activity · unique browser tabs"
-            : "Vercel Analytics · unique devices"}{" "}
-          · {days} days · IST
+      </aside>
+      <div className="report">
+        <div className="crumb">
+          <i>LS</i> Lakshay Saxena　›　Portfolio　›　Analytics
         </div>
-        <div className="flex flex-wrap gap-6">
-          <span>
-            Visitors today <strong>{rows.at(-1)?.visitors}</strong>
-          </span>
-          <span>
-            Page views <strong>{rows.reduce((n, r) => n + r.views, 0)}</strong>
-          </span>
-        </div>
-        {daily.rows.length ? (
-          <Daily rows={rows} />
-        ) : (
-          <p>No page views received for this period.</p>
-        )}
-      </section>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Ranking title="Pages" rows={pages} />
-        <Ranking title="Traffic sources" rows={sources} />
-      </div>
-      <Ranking
-        title="Button clicks by page and source · site activity"
-        rows={buttons}
-      />
-      <section className={panel}>
-        <div className="text-headline-medium">
-          Vercel Speed Insights · page averages relative to the highest per
-          metric
-        </div>
-        {!speed.rows.length &&
-          "No performance samples received for this period."}
-        {speed.rows.map((r) => (
-          <div key={String(r.label) + r.page}>
-            {String(r.page)} · {String(r.label)} ·{" "}
-            {Number(r.mean).toFixed(r.label === "CLS" ? 3 : 0)}
-            {r.label === "CLS" ? "" : " ms"} · {Number(r.n)} samples{" "}
-            <ProgressTrack
-              percentage={
-                (100 * Number(r.mean)) /
-                Math.max(
-                  0.001,
-                  ...speed.rows
-                    .filter((x) => x.label === r.label)
-                    .map((x) => Number(x.mean)),
-                )
-              }
-            />
-          </div>
-        ))}
-      </section>
-      <section id="inbox" className={panel}>
-        <div className="text-title-2-medium">
-          Enquiries <Counter>{total}</Counter>
-        </div>
-        {!total && "New enquiries will appear here."}
-        {inbox.rows.map((r) => (
-          <article
-            key={Number(r.id)}
-            className="grid gap-3 border-t border-separator-border pt-5"
+        <div className="tools">
+          <strong>Portfolio overview</strong>
+          <a
+            href={
+              "?days=" +
+              days +
+              "&feed=" +
+              (provider === "site" ? "vercel" : "site")
+            }
           >
-            <div className="flex flex-wrap justify-between gap-2">
-              <strong>
-                {String(r.name)} {r.company ? "· " + r.company : ""}
-              </strong>
-              {date.format(Number(r.created))}
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <a href={"mailto:" + r.email}>{String(r.email)}</a>
-              {!!r.phone && <a href={"tel:" + r.phone}>{String(r.phone)}</a>}
-            </div>
-            <strong>{String(r.subject)}</strong>
-            <p className="whitespace-pre-wrap">{String(r.message)}</p>
-            <form action={toggle.bind(null, slug, Number(r.id))}>
-              <Button type="submit" variant="secondary" size="small">
-                {r.handled ? "Reopen" : "Mark as handled"}
-              </Button>
-            </form>
-          </article>
-        ))}
-        {skip > 0 && (
-          <a href={query + "&skip=" + (skip - 20) + "#inbox"}>
-            Newer enquiries
+            {provider === "site" ? "Vercel Analytics" : "Site activity"}
           </a>
-        )}
-        {total > skip + 20 && (
-          <a href={query + "&skip=" + (skip + 20) + "#inbox"}>
-            Older enquiries
+          <a href="#inbox">
+            Enquiries <Counter>{total}</Counter>
           </a>
-        )}
-      </section>
+        </div>
+        <div className="tiles">
+          {kpis.map(([Icon, title, value]) => (
+            <section key={title}>
+              <Icon size={18} />
+              <div>{title}</div>
+              <strong>{value}</strong>
+            </section>
+          ))}
+        </div>
+        <section className="main-flow">
+          <div className="tools">
+            <b>Traffic flow</b>
+            <a href={"?days=" + (days === 7 ? 30 : 7) + "&feed=" + provider}>
+              Show {days === 7 ? 30 : 7} days
+            </a>
+          </div>
+          <strong>
+            {views} {views === 1 ? "view" : "views"}
+          </strong>{" "}
+          <small>
+            {provider === "site"
+              ? "Site activity · unique browser tabs"
+              : "Vercel Analytics · unique devices"}{" "}
+            · Last {days} days · IST
+          </small>
+          <FlowChart links={links} />
+          <div className="axis">
+            <small>Sources</small>
+            <small>Pages</small>
+          </div>
+        </section>
+        <MiniCharts rows={rows} links={links} hours={hours} />
+        <div id="inbox" className="mail">
+          <form action="#inbox" className="tools">
+            <b>Enquiries · {total}</b>
+            <input type="hidden" name="feed" value={provider} />
+            <input type="hidden" name="days" value={days} />
+            <Input
+              aria-label="Search enquiries"
+              name="search"
+              id="lookup"
+              defaultValue={search}
+              placeholder="Search enquiries"
+              size="small"
+            />
+            <Button type="submit" size="small">
+              Search
+            </Button>
+          </form>
+          {!total &&
+            (search
+              ? "No matching enquiries."
+              : "New enquiries will appear here.")}
+          {inbox.rows.map((r) => (
+            <article
+              key={Number(r.id)}
+              className="grid gap-3 border-t border-separator-border pt-5"
+            >
+              <div className="flex flex-wrap justify-between gap-2">
+                <strong>
+                  {String(r.name)} {r.company ? "· " + r.company : ""}
+                </strong>
+                {date.format(Number(r.created))}
+              </div>
+              <div className="flex flex-wrap gap-4">
+                {!!r.email && (
+                  <a href={"mailto:" + r.email}>{String(r.email)}</a>
+                )}
+                {!!r.phone && <a href={"tel:" + r.phone}>{String(r.phone)}</a>}
+              </div>
+              <strong>{String(r.subject)}</strong>
+              <p className="whitespace-pre-wrap">{String(r.message)}</p>
+              <form action={toggle.bind(null, slug, Number(r.id))}>
+                <Button type="submit" variant="secondary" size="small">
+                  {r.handled ? "Reopen" : "Mark as handled"}
+                </Button>
+              </form>
+            </article>
+          ))}
+          {skip > 0 && (
+            <a href={query + "&skip=" + (skip - 20) + "#inbox"}>
+              Newer enquiries
+            </a>
+          )}
+          {total > skip + 20 && (
+            <a href={query + "&skip=" + (skip + 20) + "#inbox"}>
+              Older enquiries
+            </a>
+          )}
+        </div>
+        <div id="traffic" className="grid gap-3 md:grid-cols-2">
+          <Ranking title="Pages" rows={pages} />
+          <Ranking title="Traffic sources" rows={sources} />
+        </div>
+        <div id="clicks">
+          <Ranking
+            title="Button clicks by page and source · site activity"
+            rows={buttons}
+          />
+        </div>
+        <section id="speed" className={panel}>
+          <div className="text-headline-medium">
+            Vercel Speed Insights · page averages relative to the highest per
+            metric
+          </div>
+          {!speed.rows.length &&
+            "No performance samples received for this period."}
+          {speed.rows.map((r) => (
+            <div key={String(r.label) + r.page}>
+              {String(r.page)} · {String(r.label)} ·{" "}
+              {Number(r.mean).toFixed(r.label === "CLS" ? 3 : 0)}
+              {r.label === "CLS" ? "" : " ms"} · {Number(r.n)} samples{" "}
+              <ProgressTrack
+                percentage={
+                  (100 * Number(r.mean)) /
+                  Math.max(
+                    0.001,
+                    ...speed.rows
+                      .filter((x) => x.label === r.label)
+                      .map((x) => Number(x.mean)),
+                  )
+                }
+              />
+            </div>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }
@@ -246,12 +392,13 @@ export default async function Page({
   const q = await searchParams;
   return (
     <DirectionProvider locale="en-IN">
-      <main className="desk min-h-screen bg-background-secondary-default text-text-primary text-body-regular p-4 md:p-10">
+      <main className="desk min-h-screen bg-background-full text-text-primary text-body-regular p-3">
         {ok ? (
           <Dashboard
             slug={vault}
             days={q.days === "30" ? 30 : 7}
             provider={q.feed === "vercel" ? "vercel" : "site"}
+            search={typeof q.search === "string" ? q.search.slice(0, 100) : ""}
             skip={Math.max(0, parseInt(q.skip) || 0)}
           />
         ) : (
