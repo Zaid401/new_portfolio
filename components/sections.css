@@ -171,11 +171,27 @@
   max-width: 15ch;
   text-wrap: balance;
 }
+.invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: clamp(18px, 2vw, 36px);
+}
 .invitation .action {
   background: white;
   color: #16110e;
-  margin-top: clamp(18px, 2vw, 36px);
   text-shadow: none;
+}
+/* Same size and motion as "Start a project", but see-through. */
+.invitation .action.outline {
+  background: transparent;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff80;
+}
+.invitation .action.outline:hover {
+  box-shadow: inset 0 0 0 1px white;
 }
 .reach {
   align-self: end;
@@ -261,6 +277,9 @@
     padding: clamp(20px, 6vw, 46px);
     background-color: #11090763;
     backdrop-filter: blur(0.25px) saturate(145%);
+  }
+  .invitation-actions {
+    justify-content: flex-start;
   }
   .invitation {
     text-align: left;

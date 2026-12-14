@@ -1,0 +1,19 @@
+import { database } from "@/lib/db";
+// Avatars are public: they appear beside published articles.
+export async function GET(
+  _: Request,
+  { params }: { params: Promise<{ pid: string }> },
+) {
+  const { pid } = await params;
+  const db = await database();
+  const { rows } = await db.execute({
+    sql: "SELECT avatar FROM profiles WHERE pid=?",
+    args: [pid],
+  });
+  const data = rows[0]?.avatar;
+  return data instanceof ArrayBuffer
+    ? new Response(data, {
+        headers: { "Content-Type": "image/webp", "Cache-Control": "no-cache" },
+      })
+    : new Response(null, { status: 404 });
+}

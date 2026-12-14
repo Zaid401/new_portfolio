@@ -141,7 +141,7 @@ export default function Home() {
         <Expertise />
         <Platforms />
         <section id="about" className="section">
-          <div data-rise>
+          <div>
             <h2>
               Meet Lakshay<span>.</span>
             </h2>

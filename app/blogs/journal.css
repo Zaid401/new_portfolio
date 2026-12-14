@@ -1,4 +1,4 @@
-﻿.journal {
+.journal {
   min-height: 100svh;
   padding: 0 6vw 10vh;
   background:
@@ -51,7 +51,8 @@
   font-weight: 800;
 }
 .journal-intro h1 {
-  font-size: clamp(66px, 11vw, 166px);
+  font-size: clamp(44px, 6.4vw, 96px);
+  max-width: 14ch;
 }
 .journal p {
   font-size: clamp(17px, 1.6vw, 23px);
@@ -82,7 +83,10 @@
 }
 .story-line img {
   width: 34%;
-  aspect-ratio: 16/10;
+  flex: none;
+  align-self: center;
+  height: auto;
+  aspect-ratio: 16/9;
   object-fit: cover;
   border-radius: 16px;
 }
@@ -141,6 +145,12 @@
   width: 100%;
   border-radius: 15px;
 }
+/* Banners are stored at 1600×900, so a 16:9 frame shows them uncropped. */
+.journal .cover {
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
 .prose {
   font:
     clamp(19px, 1.6vw, 23px)/1.7 Georgia,
@@ -196,6 +206,7 @@
   gap: 20px;
 }
 .pitch input,
+.pitch select,
 .pitch textarea {
   font: inherit;
   background: #0004;
@@ -265,4 +276,168 @@
 }
 .byline a {
   color: inherit;
+}
+
+.byline img.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+
+/* Writer program page */
+.journal .program {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.journal .program > * {
+  max-width: 100%;
+}
+.program > small {
+  color: var(--orange);
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 28px;
+}
+.program > h1 {
+  margin: 0;
+}
+.program section {
+  width: 100%;
+  margin-top: clamp(36px, 5vw, 72px);
+}
+.journal .program section h2 {
+  font-size: clamp(30px, 3.6vw, 50px);
+  margin: 0 0 22px;
+}
+.program .steps,
+.program .checks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.program .steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  counter-reset: step;
+}
+.program .steps li,
+.program .perks > div {
+  border: 1px solid #fff2;
+  border-radius: 18px;
+  padding: 20px;
+  background: #ffffff08;
+}
+.program .steps li {
+  counter-increment: step;
+}
+.program .steps b::before {
+  content: "0" counter(step) "  ";
+  color: var(--orange);
+  white-space: pre;
+}
+.program b {
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  color: #f9f4ed;
+}
+.journal .program :is(.steps, .perks) p {
+  font-size: 16px;
+  margin-top: 8px;
+}
+.program .checks {
+  display: grid;
+  gap: 12px;
+}
+.program .checks li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: clamp(16px, 1.3vw, 19px);
+  color: #e3dcd3;
+}
+.program .checks li::before {
+  content: "✓";
+  color: var(--orange);
+  font-weight: 800;
+}
+.program .perks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.program .cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.program .cta > a:not(.action) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: #d6cec5;
+}
+.program .start {
+  border-top: 1px solid #fff3;
+  padding-top: clamp(30px, 4vw, 56px);
+}
+.program .start p {
+  margin-bottom: 24px;
+}
+@media (max-width: 620px) {
+  .program .steps,
+  .program .perks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Article reading: smaller headline and deck, plain system body text. */
+.journal .reading > small {
+  display: block;
+  margin-top: 28px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.journal .reading h1 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 12px 0 16px;
+}
+.journal .reading .deck {
+  font-size: clamp(17px, 1.25vw, 19px);
+  line-height: 1.6;
+  color: #b9b2aa;
+}
+.reading .prose {
+  font:
+    400 clamp(16px, 1.1vw, 18px) / 1.75 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: #d9d3cc;
+}
+.reading .prose :is(h1, h2, h3) {
+  font-family: inherit;
+  font-weight: 650;
+  font-size: 1.35em;
+  letter-spacing: -0.015em;
+  color: #f5f1ec;
+}
+.reading .prose h3 {
+  font-size: 1.15em;
+}
+.reading .prose strong {
+  font-weight: 650;
+  color: #f5f1ec;
 }

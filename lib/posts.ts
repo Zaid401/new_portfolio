@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { database } from "./db";
 export type Post = {
   category: string | null;
@@ -17,34 +17,51 @@ export type Post = {
   likes: number;
   cover: number;
   minutes: number;
+  publisher: string | null;
+  publisherName: string | null;
+  publisherUsername: string | null;
+  publisherRole: "admin" | "writer" | null;
+  publisherVerified: number;
+  publisherAvatar: number;
+  publisherEdited: number;
 };
 const fields =
-  "category,tags,metaTitle,metaDescription,coalesce(published > CAST(strftime('%s','now') AS INTEGER)*1000,0) scheduled,id,title,author,summary,updated,published,banner IS NOT NULL cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes";
-export async function posts(admin = false) {
+  "category,tags,metaTitle,metaDescription,coalesce(published > CAST(strftime('%s','now') AS INTEGER)*1000,0) scheduled,id,title,author,summary,updated,published,banner IS NOT NULL cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes,publisher,name publisherName,username publisherUsername,role publisherRole,coalesce(verified,0) publisherVerified,avatar IS NOT NULL publisherAvatar,coalesce(edited,0) publisherEdited";
+const tables =
+  " FROM posts LEFT JOIN post_meta ON post_id=id LEFT JOIN profiles ON pid=publisher ";
+/** Public posts by default; `admin` includes drafts, `owner` limits to one writer's posts. */
+export async function posts(admin = false, owner?: string) {
   const db = await database();
-  const { rows } = await db.execute(
-    "SELECT " +
+  const { rows } = await db.execute({
+    sql:
+      "SELECT " +
       fields +
-      ",max(1,cast(length(body)/1100 as integer)+1) minutes FROM posts LEFT JOIN post_meta ON post_id=id " +
+      ",max(1,cast(length(body)/1100 as integer)+1) minutes" +
+      tables +
       (admin
-        ? "ORDER BY updated DESC"
+        ? (owner ? "WHERE owner=? " : "") + "ORDER BY updated DESC"
         : "WHERE published <= CAST(strftime('%s','now') AS INTEGER)*1000 ORDER BY published DESC"),
-  );
+    args: admin && owner ? [owner] : [],
+  });
   // Drop libSQL's non-enumerable column indexes and length before React serialization.
   const summaries = rows as unknown as Omit<Post, "body">[];
   return summaries.map((row) => ({ ...row }));
 }
-export async function post(id: string, admin = false) {
+export async function post(id: string, admin = false, owner?: string) {
   const db = await database();
   const r = await db.execute({
     sql:
       "SELECT " +
       fields +
-      ",body FROM posts LEFT JOIN post_meta ON post_id=id WHERE id=?" +
+      ",body" +
+      tables +
+      "WHERE id=?" +
       (admin
-        ? ""
+        ? owner
+          ? " AND owner=?"
+          : ""
         : " AND published <= CAST(strftime('%s','now') AS INTEGER)*1000"),
-    args: [id],
+    args: admin && owner ? [id, owner] : [id],
   });
   const row = r.rows[0] as unknown as Post | undefined;
   return row

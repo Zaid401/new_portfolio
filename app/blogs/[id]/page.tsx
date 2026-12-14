@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import Engage from "./Engage";
+import VerifiedSeal from "@/components/VerifiedSeal";
+import { avatarUrl } from "@/lib/profiles";
 const read = cache(async (id: string) => (await post(id)) ?? notFound());
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -33,6 +35,8 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Article({ params }: Props) {
   const p = await read((await params).id);
+  // When the byline author is the publisher, show their profile inline.
+  const self = !!p.publisher && p.author === p.publisherName;
   return (
     <article className="reading">
       <Schema
@@ -66,7 +70,15 @@ export default async function Article({ params }: Props) {
       <h1>{p.title}</h1>
       <p className="deck">{p.summary}</p>
       <div className="byline">
-        <i>{p.author[0]}</i>
+        {self && p.publisherAvatar ? (
+          <img
+            className="avatar"
+            alt=""
+            src={avatarUrl(p.publisher!, p.publisherEdited)}
+          />
+        ) : (
+          <i>{p.author[0]}</i>
+        )}
         <div>
           {p.author === person.name ? (
             <a href="/#about" rel="author">
@@ -82,6 +94,13 @@ export default async function Article({ params }: Props) {
               dateStyle: "long",
               timeZone: "Asia/Kolkata",
             })}
+            {p.publisher && (
+              <>
+                {"　·　Published by "}
+                {p.publisherRole === "admin" ? "Admin" : p.publisherName}
+                {!!p.publisherVerified && <VerifiedSeal />}
+              </>
+            )}
           </small>
         </div>
       </div>

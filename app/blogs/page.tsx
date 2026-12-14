@@ -1,8 +1,9 @@
 import { meta, pageNode, Schema, trail, absolute } from "@/lib/search";
+import VerifiedSeal from "@/components/VerifiedSeal";
 export const metadata = meta(
   "/blogs",
-  "Field Notes | AI Automation, Development & Business Growth",
-  "Read practical guides from Lakshay Saxena on AI workflows, building software and growing a small business, with examples from India.",
+  "Field Notes | Business, Career & Self Growth",
+  "Practical, honest writing on growing a business, building your career and becoming better at the work you do, from people who have lived it.",
 );
 import { posts } from "@/lib/posts";
 import { Action } from "@/components/Links";
@@ -26,20 +27,24 @@ export default async function Blogs() {
         ]}
       />
       <div className="journal-intro">
-        <small>LAKSHAY SAXENA　/　BLOGS</small>
+        <small>BUSINESS　/　CAREER　/　SELF GROWTH</small>
         <h1>
-          Field notes<span>.</span>
+          Lessons worth passing on<span>.</span>
         </h1>
         <p>
-          Practical lessons from building web apps, automating work and running
-          projects from Kota.
+          Honest, practical writing on growing a business, building a career and
+          getting better at the work you do, from people who have lived it.
         </p>
       </div>
       {list.map((p) => (
         <a className="story-line" key={p.id} href={"/blogs/" + p.id}>
           <div>
             <small>
-              {p.author}　·　
+              {p.author}
+              {p.author === p.publisherName && !!p.publisherVerified && (
+                <VerifiedSeal />
+              )}
+              　·　
               {new Date(p.published!).toLocaleDateString("en-IN", {
                 dateStyle: "medium",
                 timeZone: "Asia/Kolkata",

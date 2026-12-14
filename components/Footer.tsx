@@ -69,7 +69,10 @@ export default function Footer() {
         <Brand />
         <div className="invitation">
           <h2>What would you like to build?</h2>
-          <Action text="Start a project" href="/contact" />
+          <div className="invitation-actions">
+            <Action text="Start a project" href="/contact" />
+            <Action text="Write with us" href="/blogs/apply" outline />
+          </div>
         </div>
         <div className="reach">
           <span>Reach out</span>

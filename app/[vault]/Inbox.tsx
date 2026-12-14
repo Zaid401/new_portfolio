@@ -43,14 +43,17 @@ export default function Inbox({
   count,
   previous,
   next,
+  initial,
 }: {
   rows: Lead[];
   slug: string;
   count: number;
   previous: string;
   next: string;
+  /** Enquiry to open first, e.g. from a notification. */
+  initial?: number;
 }) {
-  const [selected, select] = useState<number>(),
+  const [selected, select] = useState<number | undefined>(initial),
     [feedback, set] = useState(""),
     [busy, wait] = useState(false);
   const lead = rows.find((r) => r.id === selected) || rows[0];

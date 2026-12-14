@@ -77,10 +77,16 @@ export const TextFieldContext = createContext<TextFieldContextValue>({});
 /* -------------------------------------------------------------------------- */
 
 export interface TextFieldProps
-  extends Omit<AriaTextFieldProps, "className">,
-    TextFieldContextValue {
+  extends Omit<AriaTextFieldProps, "className">, TextFieldContextValue {
   className?: string;
-  children?: ReactNode | ((state: { isRequired: boolean; isInvalid: boolean; isDisabled: boolean; isReadOnly: boolean }) => ReactNode);
+  children?:
+    | ReactNode
+    | ((state: {
+        isRequired: boolean;
+        isInvalid: boolean;
+        isDisabled: boolean;
+        isReadOnly: boolean;
+      }) => ReactNode);
 }
 
 export function TextField({
@@ -113,7 +119,10 @@ TextField.displayName = "TextField";
 /*  InputBase                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export interface InputBaseProps extends Omit<AriaInputProps, "size" | "className"> {
+export interface InputBaseProps extends Omit<
+  AriaInputProps,
+  "size" | "className"
+> {
   size?: InputSize;
   className?: string;
   leadingIcon?: IconComponent;
@@ -141,14 +150,14 @@ const inputStyles = sortCx({
   ].join(" "),
 
   fieldSize: {
-    medium: "p-2",                // 8px all sides → h auto = 36
-    small:  "h-8 px-1.5 py-2",    // 32 / 6 / 8
+    medium: "p-2", // 8px all sides → h auto = 36
+    small: "h-8 px-1.5 py-2", // 32 / 6 / 8
   },
 
   // When a leadingAddon is present (Phone basic): tighten left padding.
   fieldWithAddonSize: {
     medium: "h-9 ps-1 pe-2 py-2", // 36 / 4 / 8 / 8
-    small:  "h-8 ps-1 pe-1.5 py-2",
+    small: "h-8 ps-1 pe-1.5 py-2",
   },
 
   content: "flex w-full items-center gap-2 min-w-0",
@@ -193,9 +202,15 @@ export function inputFieldClassName(
 ) {
   return cx(
     inputStyles.field,
-    hasAddon ? inputStyles.fieldWithAddonSize[size] : inputStyles.fieldSize[size],
+    hasAddon
+      ? inputStyles.fieldWithAddonSize[size]
+      : inputStyles.fieldSize[size],
     // Hover: idle, no focus, no disabled, no invalid
-    isHovered && !isFocusWithin && !isDisabled && !isInvalid && "ring-border-button-hover",
+    isHovered &&
+      !isFocusWithin &&
+      !isDisabled &&
+      !isInvalid &&
+      "ring-border-button-hover",
     // Focus wins over hover
     isFocusWithin && !isDisabled && !isInvalid && "ring-border-button-active",
     // Disabled
@@ -225,7 +240,13 @@ export function InputBase({
   return (
     <AriaGroup
       ref={groupRef}
-      className={(state) => cx(inputFieldClassName(state, size, hasAddon), ctx.fieldClassName, fieldClassName)}
+      className={(state) =>
+        cx(
+          inputFieldClassName(state, size, hasAddon),
+          ctx.fieldClassName,
+          fieldClassName,
+        )
+      }
     >
       <div className={inputStyles.content}>
         <div className={inputStyles.leftSection}>
@@ -238,12 +259,18 @@ export function InputBase({
             ref={ref}
             {...inputProps}
             // Align to the field's start even when email/URL values use LTR.
-            className={cx(inputStyles.input, direction === "rtl" ? "pr-1 text-right" : "pl-1 text-left", ctx.inputClassName, className)}
+            className={cx(
+              inputStyles.input,
+              direction === "rtl" ? "pr-1 text-right" : "pl-1 text-left",
+              ctx.inputClassName,
+              className,
+            )}
           />
         </div>
-        {trailingAddon ?? (Trailing ? (
-          <Trailing className={inputStyles.icon} aria-hidden />
-        ) : null)}
+        {trailingAddon ??
+          (Trailing ? (
+            <Trailing className={inputStyles.icon} aria-hidden />
+          ) : null)}
       </div>
     </AriaGroup>
   );
@@ -256,7 +283,8 @@ InputBase.displayName = "InputBase";
 /* -------------------------------------------------------------------------- */
 
 export interface InputProps
-  extends Omit<TextFieldProps, "children">,
+  extends
+    Omit<TextFieldProps, "children">,
     Pick<
       InputBaseProps,
       | "leadingIcon"
@@ -324,7 +352,12 @@ export function Input({
             </Label>
           )}
           <InputBase
-            dir={inputDir ?? (["email", "url", "tel"].includes(textFieldProps.type ?? "") ? "ltr" : undefined)}
+            dir={
+              inputDir ??
+              (["email", "url", "tel"].includes(textFieldProps.type ?? "")
+                ? "ltr"
+                : undefined)
+            }
             ref={ref}
             groupRef={groupRef}
             placeholder={placeholder}
@@ -335,7 +368,9 @@ export function Input({
             fieldClassName={fieldClassName}
           />
           {isInvalid && errorMessage != null ? (
-            <AriaFieldError className={hintTextClassName(true)}>{errorMessage}</AriaFieldError>
+            <AriaFieldError className={hintTextClassName(true)}>
+              {errorMessage}
+            </AriaFieldError>
           ) : (
             hint && <HintText isInvalid={isInvalid}>{hint}</HintText>
           )}

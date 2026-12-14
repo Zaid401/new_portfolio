@@ -99,8 +99,9 @@
 .service li + li {
   margin-top: 0.25em;
 }
+/* Longer, since the row now also travels in from off-screen right. */
 .service-scroll.sliding {
-  height: 360svh;
+  height: 420svh;
 }
 .sliding .expertise-stage {
   position: sticky;
@@ -115,7 +116,7 @@
 
 .sliding .service-track {
   position: relative;
-  flex-direction: row-reverse;
+  flex-direction: row;
   display: flex;
   width: max-content;
   padding-inline: var(--inset);

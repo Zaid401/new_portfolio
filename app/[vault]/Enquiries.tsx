@@ -136,6 +136,7 @@ export default async function Enquiries({
         slug={slug}
         rows={result.rows.map((r) => ({ ...r })) as unknown as Lead[]}
         count={n}
+        initial={Number(query.lead) || undefined}
         previous={skip ? url(skip - 10) : ""}
         next={skip + 10 < n ? url(skip + 10) : ""}
       />

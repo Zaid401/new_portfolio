@@ -232,9 +232,6 @@
   font-size: 13px;
   gap: 12px;
 }
-.desk .records > button:has(.thumb) {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-}
 .desk .records > button[aria-pressed="true"] {
   background: linear-gradient(100deg, #38251a, #231b17);
   box-shadow: inset 0 0 0 1px #75432c;
@@ -248,16 +245,17 @@
   background: #433025;
   color: #f8c3a3;
 }
+/* 16:9, matching the stored 1600×900 banners, so previews aren't cropped. */
 .desk .thumb {
   background-size: cover;
   background-position: center;
-  width: 58px;
-  height: 40px;
+  width: 64px;
+  height: auto;
+  aspect-ratio: 16/9;
   border-radius: 7px;
 }
 .desk .identity .thumb {
-  width: 120px;
-  height: 76px;
+  width: 160px;
 }
 .desk .identity > div {
   flex: 1;
@@ -360,7 +358,7 @@
     flex-basis: 100%;
   }
   .desk .records > button,
-  .desk .records > button:has(.thumb) {
+  .desk .records .pick {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px;
     padding: 12px 6px;
@@ -375,8 +373,11 @@
     grid-column: 3;
     grid-row: 1/3;
   }
-  .desk .records > button:has(.thumb) > span:last-child {
+  .desk .records .pick > span:last-child {
     display: none;
+  }
+  .desk .records .row {
+    padding-inline-end: 6px;
   }
   .desk .records > button > span:nth-child(2) small {
     display: none;
@@ -410,4 +411,233 @@
 .desk .compose .tools > a:last-child {
   background: var(--soft);
   border-color: var(--line);
+}
+
+/* Blog list rows: a select button plus a publish toggle beside it. */
+.desk .records .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #302c29;
+  padding-inline-end: 10px;
+}
+.desk .records .row:has(> [aria-pressed="true"]) {
+  background: linear-gradient(100deg, #38251a, #231b17);
+  box-shadow: inset 0 0 0 1px #75432c;
+  border-radius: 11px;
+}
+.desk .records .pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  text-align: left;
+  padding: 16px 10px;
+  font-size: 13px;
+  gap: 12px;
+  min-width: 0;
+}
+.desk .records .row form button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #393534;
+  background: #201e1d;
+  color: #e8e4e1;
+}
+.desk .records .row form button.primary {
+  background: #b4431a;
+  border-color: #da6132;
+  color: #fff;
+}
+.desk .records .row form button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.desk .records .row form svg {
+  width: 16px;
+  height: 16px;
+}
+.desk .publisher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.desk .publisher b {
+  display: inline-flex;
+  align-items: center;
+  color: #f6f5f4;
+}
+.desk .publisher small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Writer studio notices (email confirmation, password reset) */
+.desk .card.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  border-color: #75432c;
+  background: linear-gradient(100deg, #2a1c15, #181412);
+}
+.desk .notice > svg {
+  color: var(--highlight);
+  flex: none;
+}
+.desk .notice > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.desk .notice p {
+  color: #c8c3bf;
+  margin-top: 4px;
+}
+.desk .notice button {
+  border: 1px solid #da6132;
+  background: #b4431a;
+  color: #fff;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font:
+    500 13px/1.45 "Inter Variable",
+    sans-serif;
+}
+.desk .notice button:disabled {
+  opacity: 0.6;
+}
+
+/* Admin: writers list */
+.desk .writers {
+  gap: 0;
+  padding: 8px 18px;
+}
+.desk .writers > p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  color: var(--muted);
+}
+.desk .writer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.desk .writer-row + .writer-row {
+  border-top: 1px solid #302c29;
+}
+.desk .writer-row .avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #433025;
+  color: #f8c3a3;
+  font-weight: 600;
+}
+.desk .writer-row b {
+  display: flex;
+  align-items: center;
+  font-weight: 560;
+}
+.desk .writer-row :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk .writer-row small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.desk .writer-row mark[data-tone="wait"] {
+  filter: grayscale(1);
+}
+.desk .writer-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9px;
+  border: 1px solid #393534;
+  background: #201e1d;
+  color: #e8e4e1;
+  padding: 8px 12px;
+  font:
+    500 13px/1.45 "Inter Variable",
+    sans-serif;
+}
+.desk .writer-row button.primary {
+  background: #b4431a;
+  border-color: #da6132;
+  color: #fff;
+}
+.desk .writer-row button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.desk .writer-row button svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 740px) {
+  .desk .writer-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .desk .writer-row > :nth-child(3),
+  .desk .writer-row > form {
+    grid-column: 2;
+  }
+}
+
+/* Dashboard: button clicks, readable on narrow screens */
+.desk .click-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: start;
+  padding-block: 4px;
+}
+.desk .click-row > div {
+  min-width: 0;
+}
+.desk .click-row > div b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-weight: 520;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.desk .click-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk .click-row > span {
+  text-align: end;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.desk .click-row > span b {
+  color: #f6f5f4;
+  font-size: 15px;
+  font-weight: 600;
+}
+.desk .click-row meter {
+  grid-column: 1 / -1;
 }

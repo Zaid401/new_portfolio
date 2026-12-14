@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -8,17 +8,21 @@ const cookie = "desk_session";
 function check(slug: string) {
   if (!slug || slug !== process.env.ADMIN_SLUG) notFound();
 }
-export async function authenticated(slug: string) {
+/** The signed-in profile id ("admin" today; writer accounts later), or null. */
+export async function signedIn(slug: string) {
   check(slug);
   const token = (await cookies()).get(cookie)?.value;
-  if (!token) return false;
+  if (!token) return null;
   const db = await database();
-  return !!(
-    await db.execute({
-      sql: "SELECT 1 FROM sessions WHERE token=? AND expires>?",
-      args: [digest(token), Date.now()],
-    })
-  ).rows.length;
+  const { rows } = await db.execute({
+    // Writer sessions share this table; only an admin session opens the desk.
+    sql: "SELECT profile FROM sessions WHERE token=? AND expires>? AND profile='admin'",
+    args: [digest(token), Date.now()],
+  });
+  return rows.length ? String(rows[0].profile) : null;
+}
+export async function authenticated(slug: string) {
+  return !!(await signedIn(slug));
 }
 export async function login(slug: string, data: FormData) {
   check(slug);
@@ -45,7 +49,7 @@ export async function login(slug: string, data: FormData) {
     [
       { sql: "DELETE FROM sessions WHERE expires<=?", args: [Date.now()] },
       {
-        sql: "INSERT INTO sessions VALUES(?,?)",
+        sql: "INSERT INTO sessions(token,expires,profile) VALUES(?,?,'admin')",
         args: [digest(token), Date.now() + 28800000],
       },
     ],

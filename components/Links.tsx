@@ -1,4 +1,4 @@
-﻿import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { profile, sections } from "../content/portfolio";
 
 export function Roll({ text }: { text: string }) {
@@ -52,14 +52,17 @@ export function Action({
   text,
   href,
   label,
+  outline,
 }: {
   text: string;
   href: string;
   label?: string;
+  /** Transparent background, for a secondary action next to a primary one. */
+  outline?: boolean;
 }) {
   return (
     <a
-      className="glass action"
+      className={outline ? "glass action outline" : "glass action"}
       aria-label={label ?? text}
       href={href}
       target={href.startsWith("https://") ? "_blank" : undefined}

@@ -50,16 +50,47 @@ export function animateSections() {
       index * 0.33,
     );
   });
-  gsap.from("#about img", {
-    yPercent: 12,
-    opacity: 0.2,
-    scale: 0.94,
+  // Meet Lakshay: copy rises line by line, the CTA pops, and the portrait is
+  // revealed bottom-up, then drifts slightly as the section scrolls past.
+  const about = gsap.timeline({
+    scrollTrigger: { trigger: "#about", start: "top 70%", once: true },
+  });
+  about
+    .from("#about h2", {
+      yPercent: 60,
+      opacity: 0,
+      clipPath: "inset(0 0 100% 0)",
+      duration: 0.9,
+      ease: "power4.out",
+    })
+    .from(
+      "#about p",
+      { y: 32, opacity: 0, duration: 0.75, stagger: 0.14, ease: "power3.out" },
+      "-=0.55",
+    )
+    .from(
+      "#about .action",
+      { y: 20, scale: 0.9, opacity: 0, duration: 0.6, ease: "back.out(2)" },
+      "-=0.4",
+    )
+    .from(
+      "#about img",
+      {
+        clipPath: "inset(100% 0 0 0)",
+        scale: 1.12,
+        duration: 1.3,
+        ease: "power3.inOut",
+      },
+      0.1,
+    );
+  gsap.to("#about img", {
+    yPercent: -6,
     ease: "none",
     scrollTrigger: {
-      trigger: "#about img",
-      start: "top 96%",
-      end: "center 60%",
-      scrub: 0.45,
+      trigger: "#about",
+      start: "top bottom",
+      end: "bottom top",
+      scrub: true,
     },
   });
   gsap.from(".contact-panel", {
@@ -76,42 +107,40 @@ export function swipeExpertise() {
   const track = section.querySelector<HTMLElement>(".service-track")!;
   const cards = Array.from(track.querySelectorAll<HTMLElement>(".service"));
   section.classList.add("sliding");
-  gsap.fromTo(
-    ".service-entry",
-    { xPercent: -100 },
-    {
-      xPercent: 0,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: section,
-        start: "top bottom",
-        end: "top top",
-        scrub: 0.3,
-      },
-    },
-  );
-  const travel = () => cards.at(-1)!.offsetLeft - cards[0].offsetLeft;
+  const width = () => section.clientWidth;
+  // Track offset that centres card i in the viewport.
+  const centred = (i: number) =>
+    (width() - cards[i].offsetWidth) / 2 - cards[i].offsetLeft;
+  // Start with card 01 peeking 15% in from the right edge, then slide the row
+  // leftward until the last card is centred.
+  const start = () =>
+    width() - cards[0].offsetLeft - cards[0].offsetWidth * 0.15;
+  const end = () => centred(cards.length - 1);
   const highlight = (index: number) =>
     cards.forEach((card, i) => card.classList.toggle("current", index === i));
-  highlight(0);
+  const nearest = () => {
+    const x = Number(gsap.getProperty(track, "x"));
+    let best = -1,
+      gap = Infinity;
+    cards.forEach((card, i) => {
+      const d = Math.abs(
+        x + card.offsetLeft + card.offsetWidth / 2 - width() / 2,
+      );
+      if (d < gap && d < width() / 2) [best, gap] = [i, d];
+    });
+    return best;
+  };
   const tween = gsap.fromTo(
     track,
+    { x: start },
     {
-      x: () =>
-        (section.clientWidth - cards[0].offsetWidth) / 2 - cards[0].offsetLeft,
-    },
-    {
-      x: () =>
-        (section.clientWidth - cards[0].offsetWidth) / 2 -
-        cards[0].offsetLeft -
-        travel(),
+      x: end,
       ease: "none",
-      onUpdate() {
-        highlight(Math.round(this.progress() * (cards.length - 1)));
-      },
+      onUpdate: () => highlight(nearest()),
       scrollTrigger: {
         trigger: section,
-        start: "top top",
+        // Begin while the row is still rising into view, not once it pins.
+        start: "top bottom",
         end: "bottom bottom",
         scrub: 0.35,
         invalidateOnRefresh: true,
@@ -123,10 +152,9 @@ export function swipeExpertise() {
     if (i < 0 || !(event.target as HTMLElement).matches(":focus-visible"))
       return;
     const trigger = tween.scrollTrigger!;
+    const progress = (start() - centred(i)) / (start() - end());
     window.scrollTo({
-      top:
-        trigger.start +
-        ((trigger.end - trigger.start) * i) / (cards.length - 1),
+      top: trigger.start + (trigger.end - trigger.start) * progress,
       behavior: "instant",
     });
   }

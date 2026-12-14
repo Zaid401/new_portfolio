@@ -1,16 +1,19 @@
 import { meta, Schema, pageNode, trail } from "@/lib/search";
 export const metadata = meta(
   "/blogs/apply",
-  "Write for Field Notes | Lakshay Saxena",
-  "Pitch a guest article about development, AI automation or growing a business. Share a practical lesson from a project you worked on.",
+  "Join as a Blog Writer | Field Notes Writer Program",
+  "Join the Field Notes writer program. Create a writer account and publish practical articles on business, career growth or self growth under your own name.",
 );
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Schema
         nodes={[
-          pageNode("WebPage", "/blogs/apply", "Write for Field Notes"),
-          trail(["Field Notes", "/blogs"], ["Write with me", "/blogs/apply"]),
+          pageNode("WebPage", "/blogs/apply", "Join as a blog writer"),
+          trail(
+            ["Field Notes", "/blogs"],
+            ["Join as a writer", "/blogs/apply"],
+          ),
         ]}
       />
       {children}

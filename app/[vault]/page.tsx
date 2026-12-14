@@ -6,7 +6,12 @@ import { Input } from "@/components/base/input/input";
 
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { database } from "@/lib/db";
-import { authenticated, login, logout } from "./actions";
+import { signedIn, login, logout } from "./actions";
+import ProfileForm from "./ProfileForm";
+import Writers from "./Writers";
+import type { Alert } from "./Notifications";
+import { saveProfile } from "./profile";
+import { profile, avatarUrl } from "@/lib/profiles";
 
 import { Plot, Export } from "./Charts";
 import DashboardShell from "./DashboardShell";
@@ -96,7 +101,33 @@ function Ranking({
       {title === "Traffic sources" && rows.length > 0 && (
         <Sources rows={rows} />
       )}
+      {title.startsWith("Button clicks") &&
+        rows.map((row) => {
+          // Built with a unit-separator so labels containing "·" stay intact.
+          const [page, label, source] = row.label.split("\u001f");
+          return (
+            <div className="click-row" key={row.label}>
+              <div>
+                <b title={label}>{label}</b>
+                <small>
+                  {page} · {source}
+                </small>
+              </div>
+              <span>
+                <b>{row.total}</b> total
+                <small>{row.n} unique</small>
+              </span>
+              <meter
+                min={0}
+                max={rows[0].n}
+                value={row.n}
+                aria-label={label + " on " + page}
+              />
+            </div>
+          );
+        })}
       {title !== "Traffic sources" &&
+        !title.startsWith("Button clicks") &&
         rows.map((row) => (
           <div className="grid gap-2" key={row.label}>
             <div className="flex flex-wrap justify-between gap-2">
@@ -164,7 +195,7 @@ async function Dashboard({
       }),
       ranking("page"),
       ranking("source"),
-      ranking("page || ' · ' || label || ' · ' || source", true),
+      ranking("page || char(31) || label || char(31) || source", true),
       db.execute({
         sql: "SELECT label,page,avg(value) AS mean,count(*) AS n FROM events WHERE kind='speed' AND created>=? GROUP BY label,page",
         args: [start],
@@ -320,14 +351,17 @@ export default async function Page({
   searchParams: Promise<Record<string, string>>;
 }) {
   const { vault } = await params;
-  const ok = await authenticated(vault);
+  const pid = await signedIn(vault);
+  const ok = !!pid;
   const q = await searchParams;
   const tab =
-    q.tab === "blogs"
-      ? "blogs"
-      : q.tab === "enquiries"
-        ? "enquiries"
-        : "overview";
+    q.tab === "blogs" ||
+    q.tab === "enquiries" ||
+    q.tab === "profile" ||
+    q.tab === "writers"
+      ? q.tab
+      : "overview";
+  const me = ok ? await profile(pid) : undefined;
   const days = q.days === "90" ? 90 : q.days === "30" ? 30 : 7;
   const provider = q.feed === "vercel" ? "vercel" : "site";
   const pending = ok
@@ -339,6 +373,39 @@ export default async function Page({
         ).rows[0].n,
       )
     : 0;
+  // Bell dropdown: open enquiries plus writers who joined this week.
+  const alerts: Alert[] = [];
+  if (ok) {
+    const db = await database();
+    const [leads, joined] = await Promise.all([
+      db.execute(
+        "SELECT id,name,subject,created FROM enquiries WHERE handled=0 ORDER BY created DESC LIMIT 6",
+      ),
+      db.execute({
+        sql: "SELECT p.pid,name,username,created FROM profiles p JOIN accounts a ON a.pid=p.pid WHERE role='writer' AND created>? ORDER BY created DESC LIMIT 4",
+        args: [Date.now() - 7 * 86400000],
+      }),
+    ]);
+    for (const r of leads.rows)
+      alerts.push({
+        kind: "enquiry",
+        key: "e" + r.id,
+        title: String(r.name),
+        detail: String(r.subject),
+        created: Number(r.created),
+        href: "?tab=enquiries&lead=" + r.id,
+      });
+    for (const r of joined.rows)
+      alerts.push({
+        kind: "writer",
+        key: "w" + r.pid,
+        title: String(r.name) + " joined as a writer",
+        detail: "@" + String(r.username),
+        created: Number(r.created),
+        href: "?tab=writers",
+      });
+    alerts.sort((a, b) => b.created - a.created);
+  }
   return (
     <DirectionProvider locale="en-IN">
       {ok ? (
@@ -346,6 +413,7 @@ export default async function Page({
           view={tab}
 
           reviewCount={pending}
+          alerts={alerts}
           signOut={logout.bind(null, vault)}
         >
           {tab === "blogs" ? (
@@ -356,6 +424,14 @@ export default async function Page({
             )
           )}
           {tab === "enquiries" && <Enquiries slug={vault} query={q} />}
+          {tab === "writers" && <Writers slug={vault} />}
+          {tab === "profile" && me && (
+            <ProfileForm
+              action={saveProfile.bind(null, vault)}
+              profile={me}
+              avatar={me.hasAvatar ? avatarUrl(me.pid, me.edited) : null}
+            />
+          )}
         </DashboardShell>
       ) : (
         <main className="desk dark login">

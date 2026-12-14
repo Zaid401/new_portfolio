@@ -1,0 +1,517 @@
+@import "../../styles/globals.css";
+
+/* Writer sign-in / sign-up. Colours come from BoardUI tokens; the accent ramp is
+   mapped to the site's orange so primary buttons and focus rings match. */
+.auth-page {
+  --color-accent-400: color-mix(in oklab, var(--orange) 82%, white);
+  --color-accent-500: var(--orange);
+  --color-accent-600: color-mix(in oklab, var(--orange) 85%, black);
+  --color-accent-700: color-mix(in oklab, var(--orange) 70%, black);
+  --color-border-focus-ring: var(--orange);
+  /* BoardUI resolves these gradients at :root, so re-declare them here or the
+     primary button keeps the default blue accent. */
+  --gradient-button-primary-default: linear-gradient(
+    180deg,
+    var(--color-accent-500) 0%,
+    var(--color-accent-600) 100%
+  );
+  --gradient-button-primary-hover: linear-gradient(
+    180deg,
+    var(--color-accent-400) 0%,
+    var(--color-accent-500) 100%
+  );
+  --gradient-button-primary-active: linear-gradient(
+    180deg,
+    var(--color-accent-600) 0%,
+    var(--color-accent-700) 100%
+  );
+  --glow: color-mix(in oklab, var(--color-accent-500) 55%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  font-family: "Inter Variable", sans-serif;
+  background: var(--color-background-full);
+  color: var(--color-text-primary);
+}
+/* Decorative glowing arcs in the corners (physical positions on purpose). */
+.auth-page::before,
+.auth-page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 1100px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent-500);
+  box-shadow:
+    0 0 40px var(--glow),
+    inset 0 0 40px var(--glow);
+  pointer-events: none;
+  opacity: 0.75;
+}
+.auth-page::before {
+  left: -900px;
+  bottom: -620px;
+}
+.auth-page::after {
+  right: -760px;
+  top: -980px;
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 5vw, 72px);
+  border-bottom: 1px solid var(--color-separator-border);
+}
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.auth-brand > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-accent-500);
+  color: var(--color-text-white);
+}
+.auth-brand svg {
+  width: 24px;
+}
+.auth-switch {
+  border: 1px solid var(--color-border-button-default);
+  border-radius: 12px;
+  padding: 8px 20px;
+  background: color-mix(
+    in oklab,
+    var(--color-background-full) 70%,
+    transparent
+  );
+}
+.auth-switch a {
+  color: var(--color-accent-500);
+}
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  max-width: 1240px;
+  margin: clamp(20px, 4vw, 36px) auto;
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-500) 40%, transparent);
+  border-radius: 28px;
+  overflow: hidden;
+  background: color-mix(
+    in oklab,
+    var(--color-background-secondary-default) 88%,
+    transparent
+  );
+  backdrop-filter: blur(12px);
+  margin-inline: clamp(12px, 5vw, auto);
+}
+@media (min-width: 1340px) {
+  .auth-card {
+    margin-inline: auto;
+  }
+}
+.auth-card.single {
+  display: block;
+  max-width: 460px;
+}
+.auth-card.single > * {
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.auth-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: clamp(28px, 4vw, 52px);
+  background: radial-gradient(
+    ellipse at 0% 0%,
+    color-mix(in oklab, var(--color-accent-500) 22%, transparent),
+    transparent 60%
+  );
+  border-inline-end: 1px solid var(--color-separator-border);
+}
+.auth-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 16px;
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-500) 55%, transparent);
+  background: color-mix(in oklab, var(--color-accent-500) 14%, transparent);
+  color: var(--color-accent-400);
+}
+.auth-tile.big {
+  width: 68px;
+  height: 68px;
+}
+.auth-tile.big svg {
+  width: 34px;
+  height: 34px;
+}
+.auth-tile.small {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+}
+.auth-tile.small svg {
+  width: 24px;
+  height: 24px;
+}
+.auth-intro h1 {
+  margin: 0 0 8px;
+}
+.auth-features {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-features li {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.auth-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-separator-border);
+}
+.auth-stats > div {
+  display: grid;
+  gap: 2px;
+  padding-inline: 16px;
+}
+.auth-stats > div:first-child {
+  padding-inline-start: 0;
+}
+.auth-stats > div + div {
+  border-inline-start: 1px solid var(--color-separator-border);
+}
+.auth-stats svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-accent-400);
+  margin-bottom: 6px;
+}
+
+.auth-form {
+  display: grid;
+  align-content: safe center;
+  gap: 20px;
+  padding: clamp(28px, 4vw, 52px);
+}
+.auth-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+/* Native select/textarea/checkbox laid out like BoardUI's Input. */
+.auth-field {
+  display: grid;
+  gap: 6px;
+}
+.auth-control {
+  position: relative;
+}
+.auth-control :is(select, textarea) {
+  width: 100%;
+  appearance: none;
+  resize: vertical;
+}
+.auth-control select {
+  padding-inline-end: 28px;
+  cursor: pointer;
+}
+.auth-control > svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.auth-control small {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 8px;
+}
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auth-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--color-accent-500);
+}
+.auth-form a.link {
+  color: var(--color-accent-500);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-separator-border);
+}
+.auth-note svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--color-accent-400);
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-separator-border);
+}
+
+@media (max-width: 900px) {
+  .auth-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-intro {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--color-separator-border);
+  }
+  .auth-intro .auth-features,
+  .auth-intro .auth-stats {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .auth-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-switch > span {
+    display: none;
+  }
+}
+
+/* Type scale for these pages. The site's global h1/h2 rules (uppercase Anton)
+   are unlayered and would beat BoardUI's layered utilities, so set it here. */
+.auth-page :is(h1, h2) {
+  font-family: "Inter Variable", sans-serif;
+  text-transform: none;
+  margin: 0;
+}
+.auth-intro h1 {
+  font-size: clamp(30px, 2.9vw, 42px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+.auth-intro > div > p {
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.5;
+}
+.auth-features h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+.auth-features p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.auth-stats b {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.auth-stats span {
+  font-size: 14px;
+}
+.auth-top .text-headline-semibold {
+  font-size: 18px;
+}
+.auth-switch {
+  font-size: 15px;
+}
+/* Form: larger labels, 48px fields, 52px buttons (as in the design). */
+.auth-form [data-label="true"],
+.auth-field > label {
+  font-size: 15px;
+  font-weight: 550;
+  margin-bottom: 2px;
+}
+.auth-form :is(input, select, textarea) {
+  font-size: 15px;
+}
+.auth-form .auth-control,
+.auth-form [data-rac][class*="rounded-2lg"] {
+  min-height: 48px;
+  padding-inline: 12px;
+  border-radius: 12px;
+}
+.auth-form .auth-control:has(textarea) {
+  padding-block: 12px;
+}
+.auth-form :is(button, a)[class*="h-12"] {
+  height: 52px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+.auth-form .auth-check,
+.auth-form a.link,
+.auth-note {
+  font-size: 15px;
+}
+.auth-check input {
+  width: 20px;
+  height: 20px;
+}
+
+/* BoardUI brightens placeholders to primary text on focus; keep them dim so
+   an empty focused field never looks filled in. */
+.auth-form :is(input, textarea):not([aria-invalid="true"])::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* Desktop: the whole page fits the window, no page scroll. Every vertical
+   size scales with the viewport height and stops at the design's sizes. */
+@media (min-width: 901px) {
+  .auth-page {
+    --gap: clamp(10px, 1.9vh, 20px);
+    --field: clamp(38px, 5.2vh, 48px);
+    --btn: clamp(42px, 5.6vh, 52px);
+    --pad-block: clamp(18px, 3.2vh, 52px);
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 0;
+  }
+  .auth-top {
+    flex: none;
+    padding-block: clamp(8px, 1.4vh, 14px);
+  }
+  .auth-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: calc(100% - 2 * clamp(12px, 5vw, 72px));
+    margin: clamp(10px, 2.4vh, 36px) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .auth-card.single {
+    flex: 0 1 auto;
+    align-self: center;
+    margin-block: auto;
+  }
+  /* Panels scroll on their own only if a window is unusually short. */
+  .auth-intro,
+  .auth-form {
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: var(--pad-block);
+  }
+  .auth-intro {
+    gap: clamp(12px, 2.6vh, 28px);
+  }
+  .auth-features {
+    gap: clamp(10px, 2.2vh, 24px);
+  }
+  .auth-tile.big {
+    width: clamp(46px, 6.6vh, 68px);
+    height: clamp(46px, 6.6vh, 68px);
+  }
+  .auth-tile.small {
+    width: clamp(40px, 5.4vh, 54px);
+    height: clamp(40px, 5.4vh, 54px);
+  }
+  .auth-stats {
+    padding-top: clamp(12px, 2.2vh, 24px);
+  }
+  .auth-form {
+    gap: var(--gap);
+  }
+  .auth-pair {
+    gap: var(--gap) 20px;
+  }
+  .auth-form .auth-control,
+  .auth-form [data-rac][class*="rounded-2lg"] {
+    min-height: var(--field);
+  }
+  .auth-form .auth-control:has(textarea) {
+    padding-block: clamp(6px, 1.1vh, 12px);
+  }
+  .auth-form :is(button, a)[class*="h-12"] {
+    height: var(--btn);
+  }
+  .auth-note {
+    padding-top: var(--gap);
+  }
+}
+/* Laptop-height windows: slightly smaller type, quieter extras. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .auth-intro h1 {
+    font-size: clamp(28px, 2.5vw, 36px);
+  }
+  .auth-intro > div > p,
+  .auth-features p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .auth-features h2 {
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+  .auth-stats b {
+    font-size: 20px;
+  }
+  .auth-stats span {
+    font-size: 13px;
+  }
+  .auth-form [data-label="true"],
+  .auth-field > label,
+  .auth-form :is(input, select, textarea),
+  .auth-form .auth-check,
+  .auth-form a.link {
+    font-size: 14px;
+  }
+  .auth-note {
+    font-size: 13px;
+  }
+  .auth-form :is(button, a)[class*="h-12"] {
+    font-size: 15px;
+  }
+}
+/* Short windows: drop the decorative icons and the footnote. */
+@media (min-width: 901px) and (max-height: 720px) {
+  .auth-intro > .auth-tile.big,
+  .auth-stats svg {
+    display: none;
+  }
+  .auth-form .auth-note {
+    display: none;
+  }
+}

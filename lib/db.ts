@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 import { createClient } from "@libsql/client";
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
@@ -27,9 +27,45 @@ async function connect() {
       "CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY,title TEXT,author TEXT,summary TEXT,body TEXT,banner BLOB,updated INTEGER,published INTEGER)",
       "CREATE TABLE IF NOT EXISTS readers(post TEXT,reader TEXT,liked INTEGER DEFAULT 0, PRIMARY KEY(post,reader))",
       "CREATE INDEX IF NOT EXISTS recent ON events(provider,created)",
+      // pid/name/... are named so they never clash with posts columns in joins.
+      "CREATE TABLE IF NOT EXISTS profiles(pid TEXT PRIMARY KEY,role TEXT NOT NULL CHECK(role IN ('admin','writer')),name TEXT NOT NULL,username TEXT NOT NULL UNIQUE COLLATE NOCASE,bio TEXT,avatar BLOB,followers INTEGER NOT NULL DEFAULT 0,website TEXT,location TEXT,verified INTEGER NOT NULL DEFAULT 0,edited INTEGER)",
+      "INSERT OR IGNORE INTO profiles(pid,role,name,username,verified,edited) VALUES('admin','admin','Lakshay Saxena','lakshay',1,0)",
+      // Writer logins; the admin signs in with ADMIN_EMAIL/ADMIN_HASH instead.
+      "CREATE TABLE IF NOT EXISTS accounts(pid TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE COLLATE NOCASE,hash TEXT NOT NULL,created INTEGER)",
+      // One-time email links (confirm / reset); only a hash of the token is stored.
+      "CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,pid TEXT NOT NULL,kind TEXT NOT NULL,expires INTEGER NOT NULL)",
     ],
     "write",
   );
+  // Columns added after launch: ALTER TABLE ADD COLUMN isn't idempotent, so check first.
+  const missing = async (table: string, column: string) =>
+    !(await db.execute("PRAGMA table_info(" + table + ")")).rows.some(
+      (r) => r.name === column,
+    );
+  if (await missing("posts", "publisher"))
+    await db.batch(
+      [
+        "ALTER TABLE posts ADD COLUMN publisher TEXT",
+        "UPDATE posts SET publisher='admin' WHERE published IS NOT NULL",
+      ],
+      "write",
+    );
+  if (await missing("posts", "owner"))
+    await db.batch(
+      [
+        "ALTER TABLE posts ADD COLUMN owner TEXT",
+        "UPDATE posts SET owner='admin'",
+      ],
+      "write",
+    );
+  if (await missing("profiles", "niche"))
+    await db.execute("ALTER TABLE profiles ADD COLUMN niche TEXT");
+  if (await missing("accounts", "confirmed"))
+    await db.execute("ALTER TABLE accounts ADD COLUMN confirmed INTEGER");
+  if (await missing("sessions", "profile"))
+    await db.execute(
+      "ALTER TABLE sessions ADD COLUMN profile TEXT NOT NULL DEFAULT 'admin'",
+    );
   return db;
 }
 let ready: ReturnType<typeof connect> | undefined;

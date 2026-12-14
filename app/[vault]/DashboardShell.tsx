@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useRef, useState, useEffect, type ReactNode } from "react";
 import {
   LayoutDashboard,
@@ -9,28 +9,40 @@ import {
   PanelLeft,
   Menu,
   X,
-  Bell,
   ChevronRight,
   ArrowUpRight,
+  UserRound,
+  BadgeCheck,
 } from "lucide-react";
+import Notifications, { type Alert } from "./Notifications";
 const tabs = [
   { id: "overview", label: "Overview", Icon: LayoutDashboard },
   { id: "enquiries", label: "Enquiries", Icon: Inbox },
   { id: "blogs", label: "Blogs", Icon: BookOpen },
+  { id: "writers", label: "Writers", Icon: BadgeCheck },
+  { id: "profile", label: "Profile", Icon: UserRound },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
+const writerTabs: readonly Tab[] = ["blogs", "profile"];
 export default function DashboardShell({
   view,
   reviewCount,
   signOut,
+  writer,
+  alerts = [],
   children,
 }: {
+  /** Recent items for the bell's dropdown (admin only). */
+  alerts?: Alert[];
   view: Tab;
   reviewCount: number;
+  /** Writer studio: only their blogs and profile, no enquiries. */
+  writer?: { name: string };
   signOut: () => Promise<void>;
   children: ReactNode;
 }) {
   const [compact, setCompact] = useState(false);
+  const visible = writer ? tabs.filter((t) => writerTabs.includes(t.id)) : tabs;
   const drawer = useRef<HTMLDialogElement>(null),
     confirm = useRef<HTMLDialogElement>(null),
     search = useRef<HTMLDialogElement>(null);
@@ -40,6 +52,7 @@ export default function DashboardShell({
       if (
         (e.ctrlKey || e.metaKey) &&
         e.key.toLowerCase() === "k" &&
+        !writer &&
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
@@ -48,7 +61,7 @@ export default function DashboardShell({
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [writer]);
   const sidebar = (
     <div className="side-inner">
       <div className="desk-brand">
@@ -56,7 +69,8 @@ export default function DashboardShell({
           <path d="M11 4H21L12 28H21L18 36H0ZM27 4H52L49 12H30L29 16H47L40 36H21L24 28H33L35 24H19Z" />
         </svg>
         <div>
-          Lakshay Saxena<small>Admin dashboard</small>
+          {writer ? writer.name : "Lakshay Saxena"}
+          <small>{writer ? "Writer studio" : "Admin dashboard"}</small>
         </div>
         <button
           className="phone-only"
@@ -68,7 +82,7 @@ export default function DashboardShell({
       </div>
       <nav aria-label="Dashboard">
         <small>Workspace</small>
-        {tabs.map(({ id, label, Icon }) => (
+        {visible.map(({ id, label, Icon }) => (
           <a
             key={id}
             aria-current={view === id ? "page" : undefined}
@@ -129,24 +143,20 @@ export default function DashboardShell({
           <span>Portfolio</span>
           <ChevronRight size={14} />
           <b>{tabs.find((t) => t.id === view)?.label}</b>
-          <button
-            className="finder"
-            aria-label="Search workspace"
-            onClick={() => search.current?.showModal()}
-          >
-            <Search />
-            <span>Search workspace</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <a
-            href="?tab=enquiries"
-            className="alerts"
-            aria-label={reviewCount + " open enquiries"}
-            title={reviewCount + " open enquiries"}
-          >
-            <Bell />
-            {reviewCount > 0 && <i />}
-          </a>
+          {!writer && (
+            <>
+              <button
+                className="finder"
+                aria-label="Search workspace"
+                onClick={() => search.current?.showModal()}
+              >
+                <Search />
+                <span>Search workspace</span>
+                <kbd>Ctrl K</kbd>
+              </button>
+              <Notifications alerts={alerts} openCount={reviewCount} />
+            </>
+          )}
         </div>
         <div className="desk-body">{children}</div>
       </main>

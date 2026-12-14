@@ -1,6 +1,8 @@
 "use client";
 import { exportCsv } from "./exportCsv";
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
+import VerifiedSeal from "@/components/VerifiedSeal";
 import {
   Plus,
   ArrowUpRight,
@@ -13,23 +15,32 @@ import {
   Search,
   Download,
   Copy,
+  Send,
+  Undo2,
 } from "lucide-react";
 import type { Post } from "@/lib/posts";
-import { remove, duplicate } from "./publishing";
+/** Server actions, already bound to whoever is signed in (admin or writer). */
+export type LibraryActions = {
+  toggle: (id: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  duplicate: (id: string) => Promise<void>;
+};
 import { date, Metrics } from "./Metrics";
 type Article = Omit<Post, "body">;
 function state(p: Article) {
   return p.scheduled ? "Scheduled" : p.published ? "Published" : "Draft";
 }
-function Banner({ item }: { item: Article }) {
-  return item.cover && item.published && !item.scheduled ? (
+function Banner({ base, item }: { base: string; item: Article }) {
+  return item.cover ? (
     <span
       className="thumb"
       style={{
         backgroundImage:
-          "url(/blogs/" +
+          "url(" +
+          base +
+          "/cover/" +
           encodeURIComponent(item.id) +
-          "/cover?v=" +
+          "?v=" +
           item.updated +
           ")",
       }}
@@ -40,12 +51,99 @@ function Banner({ item }: { item: Article }) {
     </span>
   );
 }
-export default function Library({
-  slug,
-  items,
+function PublishButton({
+  live,
+  compact,
+  locked,
 }: {
-  slug: string;
+  live: boolean;
+  compact?: boolean;
+  locked?: boolean;
+}) {
+  const { pending } = useFormStatus();
+  const label = live ? "Unpublish" : "Publish";
+  return (
+    <button
+      className={compact && !live ? "primary" : undefined}
+      disabled={pending || (!live && locked)}
+      aria-label={compact ? label : undefined}
+      title={
+        live
+          ? "Move back to drafts"
+          : locked
+            ? "Confirm your email to publish"
+            : "Publish now"
+      }
+    >
+      {live ? <Undo2 /> : <Send />}
+      {!compact && (pending ? (live ? "Unpublishing…" : "Publishing…") : label)}
+    </button>
+  );
+}
+function Toggle({
+  toggle,
+  item,
+  compact,
+  locked,
+}: {
+  toggle: LibraryActions["toggle"];
+  item: Article;
+  compact?: boolean;
+  locked?: boolean;
+}) {
+  const live = !!item.published;
+  return (
+    <form
+      action={toggle.bind(null, item.id)}
+      onSubmit={(e) => {
+        if (
+          live &&
+          !confirm(
+            item.scheduled
+              ? "Cancel the scheduled publish and move this back to drafts?"
+              : "Unpublish this article? It will disappear from the blog.",
+          )
+        )
+          e.preventDefault();
+      }}
+    >
+      <PublishButton live={live} compact={compact} locked={locked} />
+    </form>
+  );
+}
+function Publisher({ item }: { item: Article }) {
+  if (!item.publisher) return null;
+  return (
+    <p className="publisher">
+      {item.scheduled ? "Scheduled by" : "Published by"}{" "}
+      <b>
+        {item.publisherRole === "admin"
+          ? "Admin"
+          : item.publisherName || "Former writer"}
+        {!!item.publisherVerified && <VerifiedSeal />}
+      </b>
+      {item.publisherUsername && (
+        <small>
+          · {item.publisherRole === "admin" && item.publisherName + " · "}@
+          {item.publisherUsername}
+        </small>
+      )}
+    </p>
+  );
+}
+export default function Library({
+  base,
+  items,
+  actions,
+  writer,
+  canPublish = true,
+}: {
+  /** Path that serves draft covers: "/<admin slug>" or "/write". */
+  base: string;
   items: Article[];
+  actions: LibraryActions;
+  writer?: boolean;
+  canPublish?: boolean;
 }) {
   const [query, search] = useState(""),
     [status, filter] = useState(""),
@@ -122,12 +220,14 @@ export default function Library({
           <option>Scheduled</option>
           <option>Draft</option>
         </select>
-        <select aria-label="Author" onChange={(e) => choose(e.target.value)}>
-          <option value="">All authors</option>
-          {Array.from(new Set(items.map((r) => r.author))).map((a) => (
-            <option key={a}>{a}</option>
-          ))}
-        </select>
+        {!writer && (
+          <select aria-label="Author" onChange={(e) => choose(e.target.value)}>
+            <option value="">All authors</option>
+            {Array.from(new Set(items.map((r) => r.author))).map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        )}
         <select aria-label="Sort" onChange={(e) => sort(e.target.value)}>
           <option value="updated">Recently updated</option>
           <option value="views">Most viewed</option>
@@ -149,26 +249,34 @@ export default function Library({
           <section className="card records">
             <h2>Blogs ({rows.length})</h2>
             {list.map((r) => (
-              <button
-                key={r.id}
-                aria-pressed={p.id === r.id}
-                onClick={() => {
-                  select(r.id);
-                  if (matchMedia("(max-width: 1100px)").matches)
-                    document.getElementById("detail")?.scrollIntoView();
-                }}
-              >
-                <Banner item={r} />
-                <span>
-                  <b>{r.title}</b>
-                  <small>{r.summary}</small>
-                </span>
-                <mark>{state(r)}</mark>
-                <span>
-                  {r.views} views
-                  <small>{date.format(r.updated).split(",")[0]}</small>
-                </span>
-              </button>
+              <div className="row" key={r.id}>
+                <button
+                  className="pick"
+                  aria-pressed={p.id === r.id}
+                  onClick={() => {
+                    select(r.id);
+                    if (matchMedia("(max-width: 1100px)").matches)
+                      document.getElementById("detail")?.scrollIntoView();
+                  }}
+                >
+                  <Banner base={base} item={r} />
+                  <span>
+                    <b>{r.title}</b>
+                    <small>{r.summary}</small>
+                  </span>
+                  <mark>{state(r)}</mark>
+                  <span>
+                    {r.views} views
+                    <small>{date.format(r.updated).split(",")[0]}</small>
+                  </span>
+                </button>
+                <Toggle
+                  locked={!canPublish}
+                  toggle={actions.toggle}
+                  item={r}
+                  compact
+                />
+              </div>
             ))}
             {rows.length > 8 && (
               <div className="actions">
@@ -187,7 +295,7 @@ export default function Library({
           </section>
           <section className="card detail" key={p.id} id="detail">
             <div className="identity">
-              <Banner item={p} />
+              <Banner base={base} item={p} />
               <div>
                 <h2>{p.title}</h2>
                 <mark>{state(p)}</mark>
@@ -202,6 +310,7 @@ export default function Library({
                   {date.format(p.published)}
                 </p>
               )}
+              <Publisher item={p} />
               <p>Slug · {p.id}</p>
             </div>
             <div className="actions">
@@ -218,20 +327,21 @@ export default function Library({
                 <Pencil />
                 Edit blog
               </a>
+              <Toggle locked={!canPublish} toggle={actions.toggle} item={p} />
               {!!p.published && !p.scheduled && (
                 <a href={"/blogs/" + p.id} target="_blank" rel="noreferrer">
                   <ArrowUpRight />
                   View live
                 </a>
               )}
-              <form action={duplicate.bind(null, slug, p.id)}>
+              <form action={actions.duplicate.bind(null, p.id)}>
                 <button>
                   <Copy />
                   Duplicate
                 </button>
               </form>
               <form
-                action={remove.bind(null, slug, p.id)}
+                action={actions.remove.bind(null, p.id)}
                 onSubmit={(e) => {
                   if (
                     !confirm("Permanently delete this article and its stats?")

@@ -128,7 +128,9 @@
   max-width: 100%;
 }
 .writer .banner-check {
-  max-height: 160px;
+  width: min(100%, 320px);
+  aspect-ratio: 16/9;
+  object-fit: cover;
   border-radius: 10px;
 }
 .desk .writer .toolbar {
@@ -225,4 +227,58 @@
 }
 .writer .tiptap th {
   color: var(--highlight);
+}
+
+/* Profile tab preview */
+.writer .profile-card {
+  justify-items: start;
+  gap: 12px;
+}
+.writer .profile-card > small {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.writer .profile-card .avatar {
+  width: 88px;
+  height: 88px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #433025;
+  color: #f8c3a3;
+  font-size: 34px;
+  font-weight: 600;
+}
+.writer .profile-card b {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+}
+.writer .profile-card p {
+  color: #c8c3bf;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.writer .profile-card ul {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.writer .profile-card li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.writer .profile-card li svg {
+  width: 15px;
+  height: 15px;
+}
+.writer .radio small {
+  color: var(--muted);
 }

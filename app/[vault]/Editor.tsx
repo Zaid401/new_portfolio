@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   Bold,
   Italic,
@@ -34,8 +34,17 @@ import RenderMarkdown from "react-markdown";
 import gfm from "remark-gfm";
 import "./writer.css";
 import type { Post } from "@/lib/posts";
-import { save } from "./publishing";
-export default function Editor({ slug, item }: { slug: string; item?: Post }) {
+export default function Editor({
+  save,
+  item,
+  author,
+}: {
+  /** Server action bound to the signed-in account; returns an error or "". */
+  save: (id: string, data: FormData) => Promise<string>;
+  item?: Post;
+  /** Writers always publish under their own name; the admin may type any byline. */
+  author?: string;
+}) {
   const [raw, setRaw] = useState(false),
     [source, setSource] = useState(item?.body || ""),
     [error, setError] = useState(""),
@@ -48,7 +57,7 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
     "blog-editor-" + (item?.id || "new") + "-" + (item?.updated || 0);
   const [draft, setDraft] = useState({
     title: item?.title || "",
-    author: item?.author || "Lakshay Saxena",
+    author: author || item?.author || "Lakshay Saxena",
     summary: item?.summary || "",
     permalink: item?.id || "",
     category: item?.category || "",
@@ -210,7 +219,7 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
           return;
         start(async () => {
           try {
-            const result = await save(slug, item?.id || "", data);
+            const result = await save(item?.id || "", data);
             if (result) return setError(result);
             markDirty(false);
             try {
@@ -271,7 +280,14 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
               />
             </label>
             <label>
-              Author *<input required maxLength={80} {...field("author")} />
+              Author *
+              <input
+                required
+                maxLength={80}
+                readOnly={!!author}
+                title={author ? "Change your name in Profile" : undefined}
+                {...field("author")}
+              />
             </label>
             <label>
               Category
@@ -283,10 +299,15 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
               />
               <datalist id="categories">
                 {[
-                  "Development",
-                  "AI & Automation",
                   "Business",
+                  "Career Growth",
+                  "Self Growth",
+                  "Productivity",
+                  "Money",
+                  "Leadership",
                   "Growth",
+                  "AI & Automation",
+                  "Development",
                   "Tech Strategy",
                 ].map((c) => (
                   <option key={c}>{c}</option>

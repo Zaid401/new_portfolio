@@ -37,8 +37,15 @@ export default function Activity() {
         event.target instanceof Element &&
         event.target.closest("a,button,summary");
       if (item)
+        // Prefer a label, then a card's heading, then its visible text with
+        // the spacing between elements kept (textContent runs them together).
         record(
-          item.getAttribute("aria-label") || item.textContent?.trim() || "Link",
+          item.getAttribute("aria-label") ||
+            (
+              item.querySelector("h1,h2,h3") as HTMLElement | null
+            )?.innerText.trim() ||
+            (item as HTMLElement).innerText.replace(/\s+/g, " ").trim() ||
+            "Link",
         );
     }
     document.addEventListener("click", click, true);
