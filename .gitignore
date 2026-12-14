@@ -9,3 +9,6 @@ next-env.d.ts
 
 .cursor/
 .vercel/
+
+.mcp.json
+supabase/.temp/

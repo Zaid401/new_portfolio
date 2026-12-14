@@ -29,3 +29,21 @@ try {
 Site activity counts anonymous browser tab sessions, page views and control clicks with the first campaign source or referring host. It excludes the private workspace and form values. Rankings show the top 100 groups. Totals use India time. Figures can include bots and exclude blocked requests.
 
 On Vercel enable Web Analytics and Speed Insights and expose the VERCEL_PROJECT_ID system variable. Configure two project-specific JSON array drains pointing at https://YOUR-DOMAIN/api/drain. Set ANALYTICS_DRAIN_SECRET and SPEED_DRAIN_SECRET to their respective signature secrets and redeploy. See https://vercel.com/docs/drains/reference/analytics and https://vercel.com/docs/drains/reference/speed-insights for plan requirements. Speed Insights drains require Speed Insights Plus. The dashboard separates device counts from site sessions. No historical backfill is performed.
+
+## Supabase SSR
+
+Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local and in each deployment that uses Supabase. Use a publishable key only. The project proxy refreshes Supabase Auth cookies. The existing admin sign-in and libSQL data store are independent.
+
+In Client Components call createClient() from @/utils/supabase/client. Server Components and Server Actions use a request-scoped client. For example, if you add a todos table with appropriate row-level security policies, a server page can read it like this.
+
+```tsx
+import { createClient } from "@/utils/supabase/server";
+import { cookies } from "next/headers";
+
+export default async function Page() {
+  const supabase = createClient(await cookies());
+  const { data, error } = await supabase.from("todos").select("id,name");
+  if (error) throw error;
+  return <ul>{data.map(todo => <li key={todo.id}>{todo.name}</li>)}</ul>;
+}
+```
