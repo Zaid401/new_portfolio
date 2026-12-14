@@ -1,4 +1,5 @@
-﻿"use client";
+"use client";
+import Toast from "@/components/Toast";
 import { startTransition, useActionState } from "react";
 import { send } from "./send";
 import { Roll } from "@/components/Links";
@@ -24,7 +25,8 @@ export default function Enquiry({
       : "";
   if (state === "sent")
     return (
-      <div className="glass enquiry" role="status">
+      <div className="glass enquiry">
+        <Toast message="Enquiry sent. I’ll be in touch soon." />
         <h3>Thanks for reaching out.</h3>I’ve received your project details and
         will be in touch soon.<a href="/">Return to portfolio ↗</a>
       </div>
@@ -93,7 +95,12 @@ export default function Enquiry({
           placeholder="Who’s it for? What should it do? Include a budget or launch date if you have one."
         />
       </label>
-      {state && <span role="alert">{state}</span>}
+      {state && (
+        <>
+          <Toast message={state} error />
+          <span role="alert">{state}</span>
+        </>
+      )}
       <button
         className="glass action"
         type="submit"

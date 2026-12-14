@@ -68,7 +68,7 @@
 .workspace aside form {
   margin-top: auto;
 }
-.workspace aside a[href="#overview"],
+.workspace aside a[aria-current="page"],
 .workspace .tools > a:last-child {
   background: linear-gradient(var(--color-accent-400), var(--color-accent-600));
   color: var(--color-text-white);
@@ -302,4 +302,90 @@
   .workspace aside a[href="#lookup"] {
     display: none;
   }
+}
+
+.workspace .delete-post {
+  padding: 0;
+  border: 0;
+}
+.workspace .delete-post summary {
+  font: inherit;
+  letter-spacing: normal;
+  color: var(--color-text-secondary);
+}
+.workspace .delete-post form {
+  margin-top: 12px;
+}
+.compose .format {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.compose .format:has(+ div .tiptap),
+.compose .format:has(+ textarea) {
+  z-index: 3;
+  background: var(--color-background-full);
+  padding-block: 8px;
+  position: sticky;
+  top: 0;
+}
+.compose .tiptap,
+.compose textarea {
+  min-height: 340px;
+  width: 100%;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.compose input[type="file"]::file-selector-button {
+  padding: 7px 12px;
+  cursor: pointer;
+  background: var(--soft);
+  border-radius: 8px;
+  margin-inline: 8px;
+}
+.compose textarea,
+.compose pre {
+  font-family: monospace;
+  white-space: pre-wrap;
+}
+.compose .tiptap h2,
+.compose .tiptap h3 {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.compose .tiptap h3 {
+  font-size: 1.3em;
+}
+.compose .tiptap ul {
+  list-style: disc;
+  padding-inline-start: 24px;
+}
+.compose .tiptap ol {
+  list-style: decimal;
+  padding-inline-start: 24px;
+}
+.compose blockquote {
+  border-inline-start: 3px solid var(--color-accent-400);
+  padding-left: 18px;
+}
+.compose .tiptap > * + * {
+  margin-top: 1em;
+}
+.compose .tiptap a {
+  text-decoration: underline;
+}
+.compose .tiptap pre {
+  padding: 12px;
+  background: var(--soft);
+}
+.workspace .compose {
+  grid-template-columns: minmax(0, 1fr);
+}
+.compose input[type="file"] {
+  max-width: 100%;
 }

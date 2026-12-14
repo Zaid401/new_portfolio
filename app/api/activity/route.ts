@@ -9,7 +9,8 @@ export async function POST(req: Request) {
   const { page, visitor, label, source } =
     (await req.json().catch(() => null)) ?? {};
   if (
-    !["/", "/contact"].includes(page) ||
+    (!["/", "/contact", "/blogs", "/blogs/apply"].includes(page) &&
+      !/^\/blogs\/[a-z0-9-]{1,100}$/.test(page)) ||
     typeof visitor !== "string" ||
     !/^[a-f0-9-]{36}$/i.test(visitor) ||
     typeof label !== "string" ||

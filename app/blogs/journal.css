@@ -1,0 +1,248 @@
+﻿.journal {
+  min-height: 100svh;
+  padding: 0 6vw 10vh;
+  background:
+    radial-gradient(ellipse at 90% 0%, #43170966, transparent 40%), #0b0a09;
+  color: #f9f4ed;
+  overflow-wrap: anywhere;
+}
+.journal > * {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+.mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-block: 24px;
+  border-bottom: 1px solid #fff3;
+}
+.mast .action {
+  justify-self: end;
+}
+.wordmark {
+  font: bold 30px Georgia;
+  letter-spacing: -0.05em;
+  gap: 0;
+}
+.journal span,
+.journal-intro small,
+.first-note svg,
+.journal button[aria-pressed="true"] {
+  color: var(--orange);
+}
+.journal .roll,
+.journal .roll span {
+  color: inherit;
+}
+.journal :is(h1, h2, h3) {
+  font:
+    500 clamp(42px, 5.5vw, 78px)/1.06 Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: -0.045em;
+  margin: 20px 0;
+}
+.journal-intro {
+  padding-block: clamp(52px, 7vw, 120px);
+}
+.journal-intro small {
+  letter-spacing: 0.15em;
+  font-weight: 800;
+}
+.journal-intro h1 {
+  font-size: clamp(66px, 11vw, 166px);
+}
+.journal p {
+  font-size: clamp(17px, 1.6vw, 23px);
+  line-height: 1.55;
+  color: #c5bfb7;
+  max-width: 54ch;
+}
+.journal .first-note {
+  background:
+    radial-gradient(ellipse at right bottom, #bf3608, transparent 60%), #171311;
+  border-radius: 26px;
+  padding: clamp(24px, 5vw, 74px);
+  border: 1px solid #ffffff20;
+}
+.first-note .action,
+.reading .action {
+  margin-top: 32px;
+}
+.journal h2 {
+  font-size: clamp(30px, 3.2vw, 49px);
+}
+.story-line {
+  display: flex;
+  border-top: 1px solid #fff3;
+  padding: 42px 0;
+  justify-content: space-between;
+  gap: 6%;
+}
+.story-line img {
+  width: 34%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.story-line:hover h2,
+.reading > a:hover {
+  color: #ff885c;
+}
+.metrics,
+.metrics button,
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.metrics,
+.byline {
+  margin: 24px 0;
+  color: #d6cec5;
+}
+.byline i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--orange);
+  border-radius: 50%;
+  color: white;
+  font-style: normal;
+  font-weight: bold;
+}
+.journal .reading,
+.journal .pitch {
+  max-width: 740px;
+  padding-top: clamp(30px, 6vw, 96px);
+}
+.engage {
+  padding: 10px 0;
+  border-block: 1px solid #fff3;
+  gap: 15px;
+}
+.engage button,
+.pitch button {
+  padding: 8px;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+}
+.engage button:last-child {
+  margin-left: auto;
+}
+.journal .cover,
+.prose img {
+  width: 100%;
+  border-radius: 15px;
+}
+.prose {
+  font:
+    clamp(19px, 1.6vw, 23px)/1.7 Georgia,
+    serif;
+}
+.prose p {
+  font: inherit;
+  color: inherit;
+  margin: 1.3em 0;
+  max-width: none;
+}
+.prose h1,
+.prose h2,
+.prose h3 {
+  font:
+    bold 1.45em/1.25 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 1.6em 0 0.6em;
+}
+.prose blockquote {
+  border-left: 3px solid var(--orange);
+  margin-inline: 0;
+  padding-left: 1em;
+  font-style: italic;
+}
+.prose a {
+  display: inline;
+  text-decoration: underline;
+  color: #ff976a;
+}
+.prose pre,
+.prose table {
+  display: block;
+  overflow: auto;
+  background: #191716;
+  padding: 16px;
+  border-radius: 12px;
+}
+.prose td,
+.prose th {
+  padding: 8px;
+}
+.pitch form,
+.pitch label {
+  display: grid;
+  gap: 12px;
+}
+.pitch form {
+  border-radius: 24px;
+  padding: clamp(20px, 4vw, 42px);
+  margin-top: 32px;
+  gap: 20px;
+}
+.pitch input,
+.pitch textarea {
+  font: inherit;
+  background: #0004;
+  padding: 12px;
+  border: 1px solid #fff3;
+  border-radius: 10px;
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+}
+.pitch button {
+  background: var(--orange);
+  font-weight: bold;
+}
+@media (max-width: 620px) {
+  .mast {
+    grid-template-columns: 1fr auto;
+    font-size: 14px;
+  }
+  .wordmark {
+    display: none;
+  }
+  .story-line {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 20px;
+  }
+  .story-line img {
+    width: 100%;
+  }
+  .metrics {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .journal .action {
+    height: 44px;
+  }
+  .journal {
+    padding-inline: 5vw;
+  }
+}
+
+.journal h1 span {
+  display: inline;
+}
+.journal .pitch label,
+.journal .pitch form {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}

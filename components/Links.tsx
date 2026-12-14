@@ -37,7 +37,11 @@ export function Navigation() {
   return (
     <nav className="glass">
       {sections.map((s) => (
-        <a key={s} aria-label={s} href={"#" + s.toLowerCase()}>
+        <a
+          key={s}
+          aria-label={s}
+          href={s === "Blogs" ? "/blogs" : "#" + s.toLowerCase()}
+        >
           <Roll text={s} />
         </a>
       ))}

@@ -94,7 +94,9 @@ export function FlowChart({ links }: { links: Flow[] }) {
           const text = side
             ? pages[i] === "/"
               ? "Home"
-              : "Contact"
+              : pages[i] === "/contact"
+                ? "Contact"
+                : "Blogs"
             : groups[i].name;
           return (
             <div

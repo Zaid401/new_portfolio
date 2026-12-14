@@ -1,3 +1,4 @@
+import BlogDesk from "./BlogDesk";
 import "@fontsource-variable/inter";
 import { Button } from "@/components/base/buttons/button";
 import { Counter } from "@/components/base/badges/counter";
@@ -8,16 +9,13 @@ import { database } from "@/lib/db";
 import { authenticated, login, logout, toggle } from "./actions";
 import { FlowChart, MiniCharts } from "./Charts";
 import {
-  RiHome4Line,
+  RiArticleLine,
   RiBarChartBoxLine,
   RiCursorLine,
   RiInboxLine,
-  RiSpeedUpLine,
   RiUserLine,
   RiPagesLine,
   RiLogoutBoxLine,
-  RiArrowRightUpLine,
-  RiSearchLine,
 } from "@remixicon/react";
 import "./desk.css";
 
@@ -62,12 +60,14 @@ function Ranking({
   );
 }
 async function Dashboard({
+  enquiries,
   slug,
   days,
   provider,
   skip,
   search,
 }: {
+  enquiries: boolean;
   slug: string;
   days: number;
   provider: string;
@@ -112,7 +112,10 @@ async function Dashboard({
     count,
   ] = await Promise.all([
     db.execute({
-      sql: "SELECT source,page,count(*) n" + filter + " GROUP BY source,page",
+      sql:
+        "SELECT source,CASE WHEN page LIKE '/blogs%' THEN '/blogs' ELSE page END AS destination,count(*) n" +
+        filter +
+        " GROUP BY source,destination",
       args,
     }),
     db.execute({
@@ -163,7 +166,7 @@ async function Dashboard({
   });
   const total = Number(count.rows[0].n);
   const query =
-    "?days=" +
+    "?tab=enquiries&days=" +
     days +
     "&feed=" +
     provider +
@@ -172,7 +175,7 @@ async function Dashboard({
 
   const links = flows.rows.map((r) => ({
     source: String(r.source),
-    page: String(r.page),
+    page: String(r.destination),
     n: Number(r.n),
   }));
   const hours = Array(84).fill(0);
@@ -189,101 +192,65 @@ async function Dashboard({
     ],
   ] as const;
   return (
-    <div className="workspace" id="overview">
-      <aside>
-        <a href="/" className="brand-link">
-          <RiHome4Line size={16} />
-          Home
-          <RiArrowRightUpLine size={14} />
-        </a>
-        <div className="identity">
-          <i>LS</i>Lakshay Saxena
-        </div>
-        <a href="#lookup">
-          <RiSearchLine size={16} />
-          Search enquiries
-        </a>
-        <a href="#overview">
-          <RiBarChartBoxLine size={16} />
-          Overview
-        </a>
-        <a href="#traffic">
-          <RiPagesLine size={16} />
-          Traffic
-        </a>
-        <a href="#clicks">
-          <RiCursorLine size={16} />
-          Button clicks
-        </a>
-        <a href="#speed">
-          <RiSpeedUpLine size={16} />
-          Speed Insights
-        </a>
-        <a href="#inbox">
-          <RiInboxLine size={16} />
-          Enquiries <Counter>{total}</Counter>
-        </a>
-        <form action={logout.bind(null, slug)}>
-          <Button variant="ghost" type="submit">
-            <RiLogoutBoxLine size={16} />
-            Sign out
-          </Button>
-        </form>
-      </aside>
-      <div className="report">
-        <div className="crumb">
-          <i>LS</i> Lakshay Saxena　›　Portfolio　›　Analytics
-        </div>
-        <div className="tools">
-          <strong>Portfolio overview</strong>
-          <a
-            href={
-              "?days=" +
-              days +
-              "&feed=" +
-              (provider === "site" ? "vercel" : "site")
-            }
-          >
-            {provider === "site" ? "Vercel Analytics" : "Site activity"}
-          </a>
-          <a href="#inbox">
-            Enquiries <Counter>{total}</Counter>
-          </a>
-        </div>
-        <div className="tiles">
-          {kpis.map(([Icon, title, value]) => (
-            <section key={title}>
-              <Icon size={18} />
-              <div>{title}</div>
-              <strong>{value}</strong>
-            </section>
-          ))}
-        </div>
-        <section className="main-flow">
+    <>
+      {" "}
+      {!enquiries && (
+        <>
+          {" "}
           <div className="tools">
-            <b>Traffic flow</b>
-            <a href={"?days=" + (days === 7 ? 30 : 7) + "&feed=" + provider}>
-              Show {days === 7 ? 30 : 7} days
+            <strong>Portfolio overview</strong>
+            <a
+              href={
+                "?days=" +
+                days +
+                "&feed=" +
+                (provider === "site" ? "vercel" : "site")
+              }
+            >
+              {provider === "site" ? "Vercel Analytics" : "Site activity"}
+            </a>
+            <a href="?tab=enquiries">
+              Enquiries <Counter>{total}</Counter>
             </a>
           </div>
-          <strong>
-            {views} {views === 1 ? "view" : "views"}
-          </strong>{" "}
-          <small>
-            {provider === "site"
-              ? "Site activity · unique browser tabs"
-              : "Vercel Analytics · unique devices"}{" "}
-            · Last {days} days · IST
-          </small>
-          <FlowChart links={links} />
-          <div className="axis">
-            <small>Sources</small>
-            <small>Pages</small>
+          <div className="tiles">
+            {kpis.map(([Icon, title, value]) => (
+              <section key={title}>
+                <Icon size={18} />
+                <div>{title}</div>
+                <strong>{value}</strong>
+              </section>
+            ))}
           </div>
-        </section>
-        <MiniCharts rows={rows} links={links} hours={hours} />
+          <section className="main-flow">
+            <div className="tools">
+              <b>Traffic flow</b>
+              <a href={"?days=" + (days === 7 ? 30 : 7) + "&feed=" + provider}>
+                Show {days === 7 ? 30 : 7} days
+              </a>
+            </div>
+            <strong>
+              {views} {views === 1 ? "view" : "views"}
+            </strong>{" "}
+            <small>
+              {provider === "site"
+                ? "Site activity · unique browser tabs"
+                : "Vercel Analytics · unique devices"}{" "}
+              · Last {days} days · IST
+            </small>
+            <FlowChart links={links} />
+            <div className="axis">
+              <small>Sources</small>
+              <small>Pages</small>
+            </div>
+          </section>
+          <MiniCharts rows={rows} links={links} hours={hours} />
+        </>
+      )}
+      {enquiries && (
         <div id="inbox" className="mail">
           <form action="#inbox" className="tools">
+            <input type="hidden" name="tab" value="enquiries" />
             <b>Enquiries · {total}</b>
             <input type="hidden" name="feed" value={provider} />
             <input type="hidden" name="days" value={days} />
@@ -340,44 +307,48 @@ async function Dashboard({
             </a>
           )}
         </div>
-        <div id="traffic" className="grid gap-3 md:grid-cols-2">
-          <Ranking title="Pages" rows={pages} />
-          <Ranking title="Traffic sources" rows={sources} />
-        </div>
-        <div id="clicks">
-          <Ranking
-            title="Button clicks by page and source · site activity"
-            rows={buttons}
-          />
-        </div>
-        <section id="speed" className={panel}>
-          <div className="text-headline-medium">
-            Vercel Speed Insights · page averages relative to the highest per
-            metric
+      )}
+      {!enquiries && (
+        <>
+          <div id="traffic" className="grid gap-3 md:grid-cols-2">
+            <Ranking title="Pages" rows={pages} />
+            <Ranking title="Traffic sources" rows={sources} />
           </div>
-          {!speed.rows.length &&
-            "No performance samples received for this period."}
-          {speed.rows.map((r) => (
-            <div key={String(r.label) + r.page}>
-              {String(r.page)} · {String(r.label)} ·{" "}
-              {Number(r.mean).toFixed(r.label === "CLS" ? 3 : 0)}
-              {r.label === "CLS" ? "" : " ms"} · {Number(r.n)} samples{" "}
-              <ProgressTrack
-                percentage={
-                  (100 * Number(r.mean)) /
-                  Math.max(
-                    0.001,
-                    ...speed.rows
-                      .filter((x) => x.label === r.label)
-                      .map((x) => Number(x.mean)),
-                  )
-                }
-              />
+          <div id="clicks">
+            <Ranking
+              title="Button clicks by page and source · site activity"
+              rows={buttons}
+            />
+          </div>
+          <section id="speed" className={panel}>
+            <div className="text-headline-medium">
+              Vercel Speed Insights · page averages relative to the highest per
+              metric
             </div>
-          ))}
-        </section>
-      </div>
-    </div>
+            {!speed.rows.length &&
+              "No performance samples received for this period."}
+            {speed.rows.map((r) => (
+              <div key={String(r.label) + r.page}>
+                {String(r.page)} · {String(r.label)} ·{" "}
+                {Number(r.mean).toFixed(r.label === "CLS" ? 3 : 0)}
+                {r.label === "CLS" ? "" : " ms"} · {Number(r.n)} samples{" "}
+                <ProgressTrack
+                  percentage={
+                    (100 * Number(r.mean)) /
+                    Math.max(
+                      0.001,
+                      ...speed.rows
+                        .filter((x) => x.label === r.label)
+                        .map((x) => Number(x.mean)),
+                    )
+                  }
+                />
+              </div>
+            ))}
+          </section>
+        </>
+      )}
+    </>
   );
 }
 export default async function Page({
@@ -390,17 +361,63 @@ export default async function Page({
   const { vault } = await params;
   const ok = await authenticated(vault);
   const q = await searchParams;
+  const tab =
+    q.tab === "blogs"
+      ? "blogs"
+      : q.tab === "enquiries"
+        ? "enquiries"
+        : "overview";
   return (
     <DirectionProvider locale="en-IN">
       <main className="desk min-h-screen bg-background-full text-text-primary text-body-regular p-3">
         {ok ? (
-          <Dashboard
-            slug={vault}
-            days={q.days === "30" ? 30 : 7}
-            provider={q.feed === "vercel" ? "vercel" : "site"}
-            search={typeof q.search === "string" ? q.search.slice(0, 100) : ""}
-            skip={Math.max(0, parseInt(q.skip) || 0)}
-          />
+          <div className="workspace">
+            <aside>
+              <a
+                aria-current={tab === "overview" ? "page" : undefined}
+                href="?tab=overview"
+              >
+                <RiBarChartBoxLine size={16} />
+                Overview
+              </a>
+              <a
+                aria-current={tab === "enquiries" ? "page" : undefined}
+                href="?tab=enquiries"
+              >
+                <RiInboxLine size={16} />
+                Enquiries
+              </a>
+              <a
+                aria-current={tab === "blogs" ? "page" : undefined}
+                href="?tab=blogs"
+              >
+                <RiArticleLine size={16} />
+                Blogs
+              </a>
+              <form action={logout.bind(null, vault)}>
+                <Button variant="ghost" type="submit">
+                  <RiLogoutBoxLine size={16} />
+                  Sign out
+                </Button>
+              </form>
+            </aside>
+            <div className="report">
+              {tab === "blogs" ? (
+                <BlogDesk slug={vault} edit={q.edit} />
+              ) : (
+                <Dashboard
+                  enquiries={tab === "enquiries"}
+                  slug={vault}
+                  days={q.days === "30" ? 30 : 7}
+                  provider={q.feed === "vercel" ? "vercel" : "site"}
+                  search={
+                    typeof q.search === "string" ? q.search.slice(0, 100) : ""
+                  }
+                  skip={Math.max(0, parseInt(q.skip) || 0)}
+                />
+              )}
+            </div>
+          </div>
         ) : (
           <div className="mx-auto max-w-sm pt-24">
             <form className={panel} action={login.bind(null, vault)}>

@@ -24,7 +24,8 @@ export async function POST(req: Request) {
   const queries = [];
   for (const r of records) {
     if (
-      !["/", "/contact"].includes(r.path) ||
+      (!["/", "/contact", "/blogs", "/blogs/apply"].includes(r.path) &&
+        !/^\/blogs\/[a-z0-9-]{1,100}$/.test(r.path)) ||
       r.projectId !== process.env.VERCEL_PROJECT_ID ||
       !r.projectId
     )

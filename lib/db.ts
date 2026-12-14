@@ -22,6 +22,8 @@ async function connect() {
       "CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,expires INTEGER)",
       "CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,expires INTEGER,n INTEGER)",
       "CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,created INTEGER,provider TEXT,visitor TEXT,page TEXT,source TEXT,kind TEXT,label TEXT,value REAL)",
+      "CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY,title TEXT,author TEXT,summary TEXT,body TEXT,banner BLOB,updated INTEGER,published INTEGER)",
+      "CREATE TABLE IF NOT EXISTS readers(post TEXT,reader TEXT,liked INTEGER DEFAULT 0, PRIMARY KEY(post,reader))",
       "CREATE INDEX IF NOT EXISTS recent ON events(provider,created)",
     ],
     "write",
