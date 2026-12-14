@@ -1,4 +1,19 @@
 ﻿"use client";
+import {
+  Bold,
+  Italic,
+  Heading2,
+  Heading3,
+  Quote,
+  List,
+  ListOrdered,
+  CodeXml,
+  Link2,
+  Undo2,
+  Redo2,
+  FileCode2,
+  Text,
+} from "lucide-react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
@@ -27,15 +42,21 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
   });
   const chain = () => editor!.chain().focus();
   const buttons = [
-    ["Bold", () => chain().toggleBold().run(), "bold"],
-    ["Italic", () => chain().toggleItalic().run(), "italic"],
-    ["H2", () => chain().toggleHeading({ level: 2 }).run()],
-    ["H3", () => chain().toggleHeading({ level: 3 }).run()],
-    ["Quote", () => chain().toggleBlockquote().run(), "blockquote"],
-    ["Bullets", () => chain().toggleBulletList().run(), "bulletList"],
-    ["Numbered", () => chain().toggleOrderedList().run(), "orderedList"],
-    ["Code", () => chain().toggleCodeBlock().run(), "codeBlock"],
+    [Bold, "Bold", () => chain().toggleBold().run(), "bold"],
+    [Italic, "Italic", () => chain().toggleItalic().run(), "italic"],
+    [Heading2, "H2", () => chain().toggleHeading({ level: 2 }).run()],
+    [Heading3, "H3", () => chain().toggleHeading({ level: 3 }).run()],
+    [Quote, "Quote", () => chain().toggleBlockquote().run(), "blockquote"],
+    [List, "Bullets", () => chain().toggleBulletList().run(), "bulletList"],
     [
+      ListOrdered,
+      "Numbered",
+      () => chain().toggleOrderedList().run(),
+      "orderedList",
+    ],
+    [CodeXml, "Code", () => chain().toggleCodeBlock().run(), "codeBlock"],
+    [
+      Link2,
       "Link",
       () => {
         const href = prompt(
@@ -48,8 +69,8 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
       },
       "link",
     ],
-    ["Undo", () => chain().undo().run()],
-    ["Redo", () => chain().redo().run()],
+    [Undo2, "Undo", () => chain().undo().run()],
+    [Redo2, "Redo", () => chain().redo().run()],
   ] as const;
   return (
     <form
@@ -138,11 +159,11 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
           }}
         />
       </label>
-      <div className="format">
-        <Button
+      <div className="format toolbar" role="group" aria-label="Text formatting">
+        <button
           type="button"
-          variant="secondary"
-          isDisabled={!editor}
+          className="mode"
+          disabled={!editor}
           onClick={() => {
             if (raw)
               editor?.commands.setContent(source, { contentType: "markdown" });
@@ -150,20 +171,38 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
             setRaw(!raw);
           }}
         >
+          {raw ? <Text /> : <FileCode2 />}
           {raw ? "Rich text" : "Markdown"}
-        </Button>
+        </button>
         {!raw &&
           editor &&
-          buttons.map(([name, run, mark]) => (
-            <Button
+          buttons.map(([Icon, name, run, mark]) => (
+            <button
               key={name}
               type="button"
-              size="small"
-              variant={mark && editor.isActive(mark) ? "primary" : "ghost"}
+              title={name}
+              aria-label={name}
+              aria-pressed={
+                mark
+                  ? editor.isActive(mark)
+                  : name === "H2" || name === "H3"
+                    ? editor.isActive("heading", {
+                        level: name === "H2" ? 2 : 3,
+                      })
+                    : undefined
+              }
+              disabled={
+                name === "Undo"
+                  ? !editor.can().undo()
+                  : name === "Redo"
+                    ? !editor.can().redo()
+                    : false
+              }
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => run()}
             >
-              {name}
-            </Button>
+              <Icon />
+            </button>
           ))}
       </div>
       {raw ? (

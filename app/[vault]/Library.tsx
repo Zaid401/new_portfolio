@@ -1,0 +1,250 @@
+"use client";
+import { exportCsv } from "./exportCsv";
+import { useState } from "react";
+import {
+  Plus,
+  ArrowUpRight,
+  Trash2,
+  Pencil,
+  BookOpen,
+  Eye,
+  Heart,
+  FileText,
+  Search,
+  Download,
+  Copy,
+} from "lucide-react";
+import type { Post } from "@/lib/posts";
+import { remove, duplicate } from "./publishing";
+import { date, Metrics } from "./Metrics";
+type Article = Omit<Post, "body">;
+function Banner({ item }: { item: Article }) {
+  return item.cover && item.published ? (
+    <span
+      className="thumb"
+      style={{
+        backgroundImage:
+          "url(/blogs/" +
+          encodeURIComponent(item.id) +
+          "/cover?v=" +
+          item.updated +
+          ")",
+      }}
+    />
+  ) : (
+    <span className="thumb">
+      <FileText />
+    </span>
+  );
+}
+export default function Library({
+  slug,
+  items,
+}: {
+  slug: string;
+  items: Article[];
+}) {
+  const [query, search] = useState(""),
+    [status, filter] = useState(""),
+    [author, choose] = useState(""),
+    [order, sort] = useState("updated"),
+    [id, select] = useState(""),
+    [page, go] = useState(0);
+  const rows = items
+    .filter(
+      (p) =>
+        (!status || !!p.published === (status === "Published")) &&
+        (!author || author === p.author) &&
+        [p.title, p.summary, p.author]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+    )
+    .sort((a, b) =>
+      order === "views"
+        ? b.views - a.views
+        : order === "likes"
+          ? b.likes - a.likes
+          : b.updated - a.updated,
+    );
+  const list = rows.slice(page * 8, page * 8 + 8),
+    p = list.find((r) => r.id === id) || list[0];
+  function download() {
+    exportCsv("blogs.csv", [
+      ["Title", "Author", "Status", "Views", "Likes"],
+      ...rows.map((r) => [
+        r.title,
+        r.author,
+        r.published ? "Published" : "Draft",
+        r.views,
+        r.likes,
+      ]),
+    ]);
+  }
+  return (
+    <>
+      <div className="tools">
+        <div>
+          <h1>
+            Blogs <em>{items.length}</em>
+          </h1>
+          <p>Manage drafts, publish articles and track reader activity.</p>
+        </div>
+        <a href="/blogs" target="_blank" rel="noreferrer">
+          View blog <ArrowUpRight />
+        </a>
+        <a href="?tab=blogs&edit=new">
+          <Plus />
+          New article
+        </a>
+      </div>
+      <Metrics
+        items={[
+          [BookOpen, "Total blogs", items.length],
+          [Eye, "Total views", items.reduce((n, r) => n + r.views, 0)],
+          [Heart, "Total likes", items.reduce((n, r) => n + r.likes, 0)],
+          [FileText, "Drafts", items.filter((r) => !r.published).length],
+        ]}
+      />
+      <div className="controls" onChangeCapture={() => go(0)}>
+        <label>
+          <Search />
+          <input
+            type="search"
+            aria-label="Search blogs"
+            placeholder="Search blogs…"
+            onChange={(e) => {
+              go(0);
+              search(e.target.value);
+            }}
+          />
+        </label>
+        <select aria-label="Status" onChange={(e) => filter(e.target.value)}>
+          <option value="">All statuses</option>
+          <option>Published</option>
+          <option>Draft</option>
+        </select>
+        <select aria-label="Author" onChange={(e) => choose(e.target.value)}>
+          <option value="">All authors</option>
+          {Array.from(new Set(items.map((r) => r.author))).map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
+        <select aria-label="Sort" onChange={(e) => sort(e.target.value)}>
+          <option value="updated">Recently updated</option>
+          <option value="views">Most viewed</option>
+          <option value="likes">Most liked</option>
+        </select>
+        <button onClick={download} disabled={!rows.length}>
+          <Download />
+          Export
+        </button>
+      </div>
+      {!p ? (
+        <section className="card">
+          {items.length
+            ? "No matching articles."
+            : "No articles yet. Create a draft or import Markdown to get started."}
+        </section>
+      ) : (
+        <div className="split">
+          <section className="card records">
+            <h2>Blogs ({rows.length})</h2>
+            {list.map((r) => (
+              <button
+                key={r.id}
+                aria-pressed={p.id === r.id}
+                onClick={() => {
+                  select(r.id);
+                  if (matchMedia("(max-width: 1100px)").matches)
+                    document.getElementById("detail")?.scrollIntoView();
+                }}
+              >
+                <Banner item={r} />
+                <span>
+                  <b>{r.title}</b>
+                  <small>{r.summary}</small>
+                </span>
+                <mark>{r.published ? "Published" : "Draft"}</mark>
+                <span>
+                  {r.views} views
+                  <small>{date.format(r.updated).split(",")[0]}</small>
+                </span>
+              </button>
+            ))}
+            {rows.length > 8 && (
+              <div className="actions">
+                <button disabled={!page} onClick={() => go(page - 1)}>
+                  Previous
+                </button>
+                {page + 1} / {Math.ceil(rows.length / 8)}
+                <button
+                  disabled={(page + 1) * 8 >= rows.length}
+                  onClick={() => go(page + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </section>
+          <section className="card detail" key={p.id} id="detail">
+            <div className="identity">
+              <Banner item={p} />
+              <div>
+                <h2>{p.title}</h2>
+                <mark>{p.published ? "Published" : "Draft"}</mark>
+              </div>
+            </div>
+            <div className="brief">
+              <b>{p.author}</b>
+              <p>Updated {date.format(p.updated)}</p>
+              {!!p.published && <p>Published {date.format(p.published)}</p>}
+              <p>Slug · {p.id}</p>
+            </div>
+            <div className="actions">
+              <Eye />
+              {p.views} views <Heart />
+              {p.likes} likes
+            </div>
+            <div className="brief">
+              <b>Excerpt</b>
+              <p>{p.summary}</p>
+            </div>
+            <div className="actions">
+              <a className="primary" href={"?tab=blogs&edit=" + p.id}>
+                <Pencil />
+                Edit blog
+              </a>
+              {!!p.published && (
+                <a href={"/blogs/" + p.id} target="_blank" rel="noreferrer">
+                  <ArrowUpRight />
+                  View live
+                </a>
+              )}
+              <form action={duplicate.bind(null, slug, p.id)}>
+                <button>
+                  <Copy />
+                  Duplicate
+                </button>
+              </form>
+              <form
+                action={remove.bind(null, slug, p.id)}
+                onSubmit={(e) => {
+                  if (
+                    !confirm("Permanently delete this article and its stats?")
+                  )
+                    e.preventDefault();
+                }}
+              >
+                <button>
+                  <Trash2 />
+                  Delete
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

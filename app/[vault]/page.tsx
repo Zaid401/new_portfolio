@@ -6,7 +6,7 @@ import { Input } from "@/components/base/input/input";
 
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { database } from "@/lib/db";
-import { authenticated, login, logout, toggle } from "./actions";
+import { authenticated, login, logout } from "./actions";
 
 import { Plot, Export } from "./Charts";
 import DashboardShell from "./DashboardShell";
@@ -22,13 +22,13 @@ import {
   CalendarDays,
   ChevronDown,
   ArrowUpRight,
-  Search,
   Check,
   RotateCcw,
-  Mail,
-  Phone,
 } from "lucide-react";
 import "./desk.css";
+import "./workspace.css";
+import Enquiries from "./Enquiries";
+import { Metrics } from "./Metrics";
 
 export const metadata = {
   title: "Private workspace",
@@ -36,14 +36,43 @@ export const metadata = {
   referrer: "no-referrer",
 };
 const panel = "card";
-const date = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 const dayMs = 86400000;
 const offset = 19800000;
 
+function Sources({ rows }: { rows: { label: string; total: number }[] }) {
+  const total = rows.reduce((sum, r) => sum + r.total, 0);
+  const parts = rows.slice(0, 4);
+  if (rows.length > 4)
+    parts.push({
+      label: "Other sources",
+      total: rows.slice(4).reduce((sum, r) => sum + r.total, 0),
+    });
+  const colors = ["#ed7648", "#f6b58c", "#b0806b", "#908883", "#59524f"];
+  let end = 0;
+  const stops = parts.map((r, i) => {
+    const start = end;
+    end += (100 * r.total) / total;
+    return colors[i] + " " + start + "% " + end + "%";
+  });
+  return (
+    <div className="sources">
+      <div style={{ background: "conic-gradient(" + stops.join(",") + ")" }}>
+        <span>
+          <b>{total}</b>Views
+        </span>
+      </div>
+      <ul>
+        {parts.map((r, i) => (
+          <li key={i}>
+            <i style={{ background: colors[i] }} />
+            {r.label}
+            <b>{Math.round((r.total / total) * 100)}%</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 function Ranking({
   title,
   rows,
@@ -64,17 +93,26 @@ function Ranking({
         {title}
       </h2>
       {rows.length === 0 && <span>No activity yet</span>}
-      {rows.map((row) => (
-        <div className="grid gap-2" key={row.label}>
-          <div className="flex flex-wrap justify-between gap-2">
-            <span>{row.label}</span>
-            <span className="whitespace-nowrap">
-              {row.n} unique · {row.total} total
-            </span>
+      {title === "Traffic sources" && rows.length > 0 && (
+        <Sources rows={rows} />
+      )}
+      {title !== "Traffic sources" &&
+        rows.map((row) => (
+          <div className="grid gap-2" key={row.label}>
+            <div className="flex flex-wrap justify-between gap-2">
+              <span>{row.label}</span>
+              <span className="whitespace-nowrap">
+                {row.n} unique · {row.total} total
+              </span>
+            </div>
+            <meter
+              min={0}
+              max={rows[0].n}
+              value={row.n}
+              aria-label={row.label}
+            />
           </div>
-          <meter min={0} max={rows[0].n} value={row.n} aria-label={row.label} />
-        </div>
-      ))}
+        ))}
     </section>
   );
 }
@@ -189,7 +227,7 @@ async function Dashboard({
       <div className="tools filters">
         <div>
           <h1>Overview</h1>
-          <p>Portfolio activity · India time</p>
+          <p>Portfolio traffic and enquiries at a glance · IST</p>
         </div>
         <a
           href={
@@ -220,18 +258,10 @@ async function Dashboard({
         </details>
         <Export rows={rows} />
       </div>
-      <div className="metrics-row">
-        {metrics.map(([Icon, label, value, info]) => (
-          <section className="card stat" key={label}>
-            <h2>
-              {label}
-              <Icon />
-            </h2>
-            <strong>{value}</strong>
-            <p>{info}</p>
-          </section>
-        ))}
-      </div>
+      <Metrics
+        items={metrics}
+        series={[rows.map((r) => r.visitors), rows.map((r) => r.views)]}
+      />
       <div className="plots" key={days + provider}>
         <Plot rows={rows} />
         <Plot rows={rows} bars />
@@ -282,97 +312,6 @@ async function Dashboard({
     </>
   );
 }
-async function Enquiries({
-  slug,
-  skip,
-  search,
-}: {
-  slug: string;
-  skip: number;
-  search: string;
-}) {
-  const db = await database();
-  const match =
-    " WHERE instr(lower(name||' '||subject||' '||phone||' '||email||' '||company),lower(?))>0";
-  const [inbox, count] = await Promise.all([
-    db.execute({
-      sql:
-        "SELECT * FROM enquiries" +
-        match +
-        " ORDER BY created DESC LIMIT 20 OFFSET ?",
-      args: [search, skip],
-    }),
-    db.execute({
-      sql: "SELECT count(*) AS n FROM enquiries" + match,
-      args: [search],
-    }),
-  ]);
-  const total = Number(count.rows[0].n);
-  const query = "?tab=enquiries&search=" + encodeURIComponent(search);
-  return (
-    <div id="inbox" className="mail">
-      <form action="#inbox" className="tools">
-        <input type="hidden" name="tab" value="enquiries" />
-        <b>Enquiries · {total}</b>
-        <Input
-          aria-label="Search enquiries"
-          name="search"
-          id="lookup"
-          defaultValue={search}
-          placeholder="Search enquiries"
-          size="small"
-        />
-        <Button type="submit" size="small">
-          <Search />
-          Search
-        </Button>
-      </form>
-      {!total &&
-        (search ? "No matching enquiries." : "New enquiries will appear here.")}
-      {inbox.rows.map((r) => (
-        <article
-          key={Number(r.id)}
-          className="grid gap-3 border-t border-separator-border pt-5"
-        >
-          <div className="flex flex-wrap justify-between gap-2">
-            <strong>
-              {String(r.name)} {r.company ? "· " + r.company : ""}
-            </strong>
-            {date.format(Number(r.created))}
-          </div>
-          <div className="flex flex-wrap gap-4">
-            {!!r.email && (
-              <a href={"mailto:" + r.email}>
-                <Mail />
-                {String(r.email)}
-              </a>
-            )}
-            {!!r.phone && (
-              <a href={"tel:" + r.phone}>
-                <Phone />
-                {String(r.phone)}
-              </a>
-            )}
-          </div>
-          <strong>{String(r.subject)}</strong>
-          <p className="whitespace-pre-wrap">{String(r.message)}</p>
-          <form action={toggle.bind(null, slug, Number(r.id))}>
-            <Button type="submit" variant="secondary" size="small">
-              {r.handled ? <RotateCcw /> : <Check />}
-              {r.handled ? "Reopen" : "Mark as handled"}
-            </Button>
-          </form>
-        </article>
-      ))}
-      {skip > 0 && (
-        <a href={query + "&skip=" + (skip - 20) + "#inbox"}>Newer enquiries</a>
-      )}
-      {total > skip + 20 && (
-        <a href={query + "&skip=" + (skip + 20) + "#inbox"}>Older enquiries</a>
-      )}
-    </div>
-  );
-}
 export default async function Page({
   params,
   searchParams,
@@ -416,15 +355,7 @@ export default async function Page({
               <Dashboard days={days} provider={provider} pending={pending} />
             )
           )}
-          {tab === "enquiries" && (
-            <Enquiries
-              slug={vault}
-              search={
-                typeof q.search === "string" ? q.search.slice(0, 100) : ""
-              }
-              skip={Math.max(0, parseInt(q.skip) || 0)}
-            />
-          )}
+          {tab === "enquiries" && <Enquiries slug={vault} query={q} />}
         </DashboardShell>
       ) : (
         <main className="desk dark login">

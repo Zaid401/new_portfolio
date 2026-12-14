@@ -462,19 +462,6 @@
 .desk .mail {
   grid-template-columns: minmax(0, 1fr);
 }
-.mail article {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-}
-.mail article p {
-  grid-column: 1/3;
-  color: #ddd;
-  font-size: 14px;
-  margin: 0;
-}
-.mail article a {
-  color: #ff966d;
-}
 .mail .tools > div {
   max-width: 100%;
 }
@@ -615,18 +602,6 @@
   .desk .tools {
     gap: 7px;
   }
-}
-.desk .delete-post {
-  padding: 0;
-  border: 0;
-}
-.desk .delete-post summary {
-  font: inherit;
-  letter-spacing: normal;
-  color: var(--color-text-secondary);
-}
-.desk .delete-post form {
-  margin-top: 12px;
 }
 .compose .format {
   display: flex;

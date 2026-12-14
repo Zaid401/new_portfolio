@@ -19,6 +19,7 @@ async function connect() {
   await db.batch(
     [
       "CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY,created INTEGER,name TEXT,email TEXT,phone TEXT,company TEXT,subject TEXT,message TEXT,handled INTEGER DEFAULT 0)",
+      "CREATE TABLE IF NOT EXISTS lead_details(id INTEGER PRIMARY KEY,status TEXT,priority TEXT,notes TEXT,reminder TEXT)",
       "CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,expires INTEGER)",
       "CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,expires INTEGER,n INTEGER)",
       "CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,created INTEGER,provider TEXT,visitor TEXT,page TEXT,source TEXT,kind TEXT,label TEXT,value REAL)",

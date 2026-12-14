@@ -71,12 +71,42 @@ export async function logout(slug: string) {
   jar.set(cookie, "", { path: "/" + slug, maxAge: 0 });
   redirect("/" + slug);
 }
-export async function toggle(slug: string, id: number) {
+
+export async function updateLead(slug: string, id: number, data: FormData) {
   if (!(await authenticated(slug))) notFound();
+  const [status, priority, notes, reminder] = [
+    "status",
+    "priority",
+    "notes",
+    "reminder",
+  ].map((key) => String(data.get(key) || ""));
+  if (
+    ![
+      "New",
+      "In review",
+      "Follow-up",
+      "Qualified",
+      "Handled",
+      "Archived",
+    ].includes(status) ||
+    !["High", "Medium", "Low"].includes(priority) ||
+    notes.length > 4000 ||
+    (reminder && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(reminder))
+  )
+    throw Error("Invalid enquiry details");
   const db = await database();
-  await db.execute({
-    sql: "UPDATE enquiries SET handled=1-handled WHERE id=?",
-    args: [id],
-  });
+  await db.batch(
+    [
+      {
+        sql: "UPDATE enquiries SET handled=? WHERE id=?",
+        args: [Number(["Handled", "Archived"].includes(status)), id],
+      },
+      {
+        sql: "INSERT OR REPLACE INTO lead_details(id,status,priority,notes,reminder) SELECT id,?,?,?,? FROM enquiries WHERE id=?",
+        args: [status, priority, notes, reminder, id],
+      },
+    ],
+    "write",
+  );
   revalidatePath("/" + slug);
 }

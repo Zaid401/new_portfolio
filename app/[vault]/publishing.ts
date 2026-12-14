@@ -76,3 +76,14 @@ export async function remove(slug: string, id: string) {
   );
   redirect("/" + slug + "?tab=blogs");
 }
+
+export async function duplicate(slug: string, id: string) {
+  if (!(await authenticated(slug))) notFound();
+  const key = "draft-" + randomUUID();
+  const db = await database();
+  await db.execute({
+    sql: "INSERT INTO posts(id,title,author,summary,body,banner,updated) SELECT ?,substr('Copy of '||title,1,160),author,summary,body,banner,? FROM posts WHERE id=?",
+    args: [key, Date.now(), id],
+  });
+  redirect("/" + slug + "?tab=blogs&edit=" + key);
+}
