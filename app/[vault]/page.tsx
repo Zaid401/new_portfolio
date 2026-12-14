@@ -1,22 +1,16 @@
 import BlogDesk from "./BlogDesk";
 import "@fontsource-variable/inter";
 import { Button } from "@/components/base/buttons/button";
-import { Counter } from "@/components/base/badges/counter";
+
 import { Input } from "@/components/base/input/input";
 import { ProgressTrack } from "@/components/base/progress/progress";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { database } from "@/lib/db";
 import { authenticated, login, logout, toggle } from "./actions";
 import { FlowChart, MiniCharts } from "./Charts";
-import {
-  RiArticleLine,
-  RiBarChartBoxLine,
-  RiCursorLine,
-  RiInboxLine,
-  RiUserLine,
-  RiPagesLine,
-  RiLogoutBoxLine,
-} from "@remixicon/react";
+import GlassyDashboard, {
+  PortfolioSummary,
+} from "@/components/ui/glassy-dashboard";
 import "./desk.css";
 
 export const metadata = {
@@ -60,6 +54,7 @@ function Ranking({
   );
 }
 async function Dashboard({
+  pending,
   enquiries,
   slug,
   days,
@@ -67,6 +62,7 @@ async function Dashboard({
   skip,
   search,
 }: {
+  pending: number;
   enquiries: boolean;
   slug: string;
   days: number;
@@ -180,64 +176,43 @@ async function Dashboard({
   }));
   const hours = Array(84).fill(0);
   for (const r of bins.rows) hours[Number(r.slot)] = Number(r.n);
-  const views = rows.reduce((sum, row) => sum + row.views, 0);
-  const kpis = [
-    [RiUserLine, "Visitors today", rows.at(-1)?.visitors],
-    [RiPagesLine, "Page views", views],
-    [RiCursorLine, "Site clicks", Number(clicks.rows[0].n)],
-    [
-      RiInboxLine,
-      search ? "Matching enquiries" : "Enquiries · all time",
-      total,
-    ],
-  ] as const;
+  const previous = enquiries
+    ? 0
+    : Number(
+        (
+          await db.execute({
+            sql: "SELECT count(*) n FROM events WHERE kind='view' AND provider=? AND created>=? AND created<?",
+            args: [provider, start - days * dayMs, start],
+          })
+        ).rows[0].n,
+      );
+  const recent = inbox.rows
+    .slice(0, 6)
+    .map((r) => ({
+      event: String(r.subject),
+      source: String(r.name),
+      id: Number(r.id),
+      status: r.handled ? "Complete" : "Needs review",
+      time: date.format(Number(r.created)),
+    }));
   return (
     <>
-      {" "}
       {!enquiries && (
         <>
-          {" "}
-          <div className="tools">
-            <strong>Portfolio overview</strong>
-            <a
-              href={
-                "?days=" +
-                days +
-                "&feed=" +
-                (provider === "site" ? "vercel" : "site")
-              }
-            >
-              {provider === "site" ? "Vercel Analytics" : "Site activity"}
-            </a>
-            <a href="?tab=enquiries">
-              Enquiries <Counter>{total}</Counter>
-            </a>
-          </div>
-          <div className="tiles">
-            {kpis.map(([Icon, title, value]) => (
-              <section key={title}>
-                <Icon size={18} />
-                <div>{title}</div>
-                <strong>{value}</strong>
-              </section>
-            ))}
-          </div>
-          <section className="main-flow">
-            <div className="tools">
-              <b>Traffic flow</b>
-              <a href={"?days=" + (days === 7 ? 30 : 7) + "&feed=" + provider}>
-                Show {days === 7 ? 30 : 7} days
-              </a>
-            </div>
-            <strong>
-              {views} {views === 1 ? "view" : "views"}
-            </strong>{" "}
-            <small>
-              {provider === "site"
-                ? "Site activity · unique browser tabs"
-                : "Vercel Analytics · unique devices"}{" "}
-              · Last {days} days · IST
-            </small>
+          <PortfolioSummary
+            rows={rows}
+            streams={["/", "/contact", "/blogs"].map((page) =>
+              links.filter((l) => l.page === page).reduce((n, l) => n + l.n, 0),
+            )}
+            clicks={Number(clicks.rows[0].n)}
+            provider={provider}
+            previous={previous}
+            recent={recent}
+            pending={pending}
+            total={total}
+          />
+          <section className="gd-panel" id="traffic">
+            <strong>Traffic flow</strong>
             <FlowChart links={links} />
             <div className="axis">
               <small>Sources</small>
@@ -310,7 +285,7 @@ async function Dashboard({
       )}
       {!enquiries && (
         <>
-          <div id="traffic" className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             <Ranking title="Pages" rows={pages} />
             <Ranking title="Traffic sources" rows={sources} />
           </div>
@@ -367,58 +342,45 @@ export default async function Page({
       : q.tab === "enquiries"
         ? "enquiries"
         : "overview";
+  const days = q.days === "90" ? 90 : q.days === "30" ? 30 : 7;
+  const provider = q.feed === "vercel" ? "vercel" : "site";
+  const pending = ok
+    ? Number(
+        (
+          await (
+            await database()
+          ).execute("SELECT count(*) n FROM enquiries WHERE handled=0")
+        ).rows[0].n,
+      )
+    : 0;
   return (
     <DirectionProvider locale="en-IN">
-      <main className="desk min-h-screen bg-background-full text-text-primary text-body-regular p-3">
-        {ok ? (
-          <div className="workspace">
-            <aside>
-              <a
-                aria-current={tab === "overview" ? "page" : undefined}
-                href="?tab=overview"
-              >
-                <RiBarChartBoxLine size={16} />
-                Overview
-              </a>
-              <a
-                aria-current={tab === "enquiries" ? "page" : undefined}
-                href="?tab=enquiries"
-              >
-                <RiInboxLine size={16} />
-                Enquiries
-              </a>
-              <a
-                aria-current={tab === "blogs" ? "page" : undefined}
-                href="?tab=blogs"
-              >
-                <RiArticleLine size={16} />
-                Blogs
-              </a>
-              <form action={logout.bind(null, vault)}>
-                <Button variant="ghost" type="submit">
-                  <RiLogoutBoxLine size={16} />
-                  Sign out
-                </Button>
-              </form>
-            </aside>
-            <div className="report">
-              {tab === "blogs" ? (
-                <BlogDesk slug={vault} edit={q.edit} />
-              ) : (
-                <Dashboard
-                  enquiries={tab === "enquiries"}
-                  slug={vault}
-                  days={q.days === "30" ? 30 : 7}
-                  provider={q.feed === "vercel" ? "vercel" : "site"}
-                  search={
-                    typeof q.search === "string" ? q.search.slice(0, 100) : ""
-                  }
-                  skip={Math.max(0, parseInt(q.skip) || 0)}
-                />
-              )}
-            </div>
-          </div>
-        ) : (
+      {ok ? (
+        <GlassyDashboard
+          view={tab}
+          days={days}
+          provider={provider}
+          reviewCount={pending}
+          signOut={logout.bind(null, vault)}
+        >
+          {tab === "blogs" ? (
+            <BlogDesk slug={vault} edit={q.edit} />
+          ) : (
+            <Dashboard
+              enquiries={tab === "enquiries"}
+              slug={vault}
+              days={days}
+              pending={pending}
+              provider={provider}
+              search={
+                typeof q.search === "string" ? q.search.slice(0, 100) : ""
+              }
+              skip={Math.max(0, parseInt(q.skip) || 0)}
+            />
+          )}
+        </GlassyDashboard>
+      ) : (
+        <main className="desk login">
           <div className="mx-auto max-w-sm pt-24">
             <form className={panel} action={login.bind(null, vault)}>
               <div className="text-title-2-medium">Portfolio sign in</div>
@@ -446,8 +408,8 @@ export default async function Page({
               <Button type="submit">Sign in</Button>
             </form>
           </div>
-        )}
-      </main>
+        </main>
+      )}
     </DirectionProvider>
   );
 }

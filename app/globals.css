@@ -84,7 +84,7 @@ a {
   background:
     radial-gradient(ellipse 70% 42% at 55% 63%, #7a1c00, transparent), #060504;
 }
-header {
+.hero header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -102,14 +102,14 @@ header {
 h2 span {
   color: var(--orange);
 }
-nav {
+.hero nav {
   display: flex;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   padding: 0 12px;
 }
-nav a {
+.hero nav a {
   padding: 15px 19px;
   font-size: 15px;
   font-weight: 650;
@@ -401,7 +401,7 @@ details p {
   .brand span {
     display: none;
   }
-  nav a {
+  .hero nav a {
     padding: 13px 15px;
   }
   .action {
@@ -446,7 +446,7 @@ details p {
     min-height: 690px;
     max-height: 1000px;
   }
-  header {
+  .hero header {
     top: 18px;
   }
   .brand span {
@@ -456,13 +456,13 @@ details p {
   .brand svg {
     width: 39px;
   }
-  nav {
+  .hero nav {
     width: 100%;
     top: 56px;
     justify-content: space-around;
     padding: 0 5px;
   }
-  nav a {
+  .hero nav a {
     font-size: 14px;
     padding: 12px 6px;
   }
@@ -586,14 +586,14 @@ details p {
   right: var(--inset);
   z-index: 20;
 }
-header {
+.hero header {
   min-height: 50px;
 }
 @media (max-width: 700px) {
   .talk {
     top: 18px;
   }
-  header {
+  .hero header {
     min-height: 41px;
   }
 }
