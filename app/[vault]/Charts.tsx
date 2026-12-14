@@ -1,266 +1,174 @@
-﻿import { cx } from "@/utils/cx";
-type Flow = { source: string; page: string; n: number };
-type Row = { day: string; views: number; visitors: number };
-const colors = [
-  "var(--color-chart-1)",
-  "var(--color-accent-500)",
-  "var(--color-chart-3)",
-  "var(--color-chart-4)",
-  "var(--color-chart-5)",
-];
-const sum = (links: Flow[]) => links.reduce((n, l) => n + l.n, 0);
-export function FlowChart({ links }: { links: Flow[] }) {
-  const total = sum(links);
-  if (!total)
-    return (
-      <div className="empty-flow">
-        Traffic paths will appear after the first page view.
-      </div>
-    );
-  const sources = [...new Set(links.map((l) => l.source))].sort(
-    (a, b) =>
-      sum(links.filter((l) => l.source === b)) -
-      sum(links.filter((l) => l.source === a)),
-  );
-  const groups = sources
-    .slice(0, 6)
-    .map((name) => ({ name, items: links.filter((l) => l.source === name) }));
-  if (sources.length > 6)
-    groups.push({
-      name: "Other sources",
-      items: links.filter((l) => !sources.slice(0, 6).includes(l.source)),
-    });
-  const pages = [...new Set(links.map((l) => l.page))];
-  const scale = (196 - 22 * Math.max(groups.length, pages.length)) / total;
-  function layout(counts: number[]) {
-    let y = (224 - scale * total - 22 * (counts.length - 1)) / 2;
-    return counts.map((n) => {
-      const top = y;
-      y += n * scale + 22;
-      return { top, h: n * scale, n };
-    });
+﻿"use client";
+import { useState, useId } from "react";
+import { Download, ChartSpline, ChartColumnStacked } from "lucide-react";
+
+type Day = { day: string; visitors: number; views: number };
+export function Export({ rows }: { rows: Day[] }) {
+  function download() {
+    const csv = [
+      "Date (IST),Visitors,Views",
+      ...rows.map((r) => [r.day, r.visitors, r.views].join(",")),
+    ].join("\r\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "portfolio-traffic.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  const left = layout(groups.map((g) => sum(g.items)));
-  const right = layout(
-    pages.map((page) => sum(links.filter((l) => l.page === page))),
-  );
-  const cursor = right.map((r) => r.top);
   return (
-    <div className="flow">
-      <svg
-        viewBox="0 0 700 224"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Page views from each traffic source"
-      >
-        {groups.map(({ items, name }, i) => {
-          let y = left[i].top;
-          return pages.map((page, j) => {
-            const count = sum(items.filter((l) => l.page === page));
-            if (!count) return null;
-            const from = y,
-              to = cursor[j],
-              h = count * scale;
-            y += h;
-            cursor[j] += h;
-            return (
-              <path
-                key={i + page}
-                d={`M6 ${from} C320 ${from} 370 ${to} 694 ${to} v${h} C370 ${to + h} 320 ${from + h} 6 ${from + h}Z`}
-                fill={colors[i % 5]}
-                opacity=".37"
-              >
-                <title>{name + " → " + page + " · " + count}</title>
-              </path>
-            );
-          });
-        })}
-        {[left, right].map((arr, side) =>
-          arr.map(({ top, h }, i) => (
-            <rect
-              key={side + "-" + i}
-              x={side ? 693 : 0}
-              y={top}
-              width={7}
-              height={Math.max(1, h)}
-              rx={2}
-              fill={side ? "var(--color-text-tertiary)" : colors[i % 5]}
-            />
-          )),
-        )}
-      </svg>
-      {[left, right].map((arr, side) =>
-        arr.map(({ top, h, n }, i) => {
-          const text = side
-            ? pages[i] === "/"
-              ? "Home"
-              : pages[i] === "/contact"
-                ? "Contact"
-                : "Blogs"
-            : groups[i].name;
-          return (
-            <div
-              key={side + "-" + i}
-              title={text}
-              className={side ? "destination" : "origin"}
-              style={{ top: ((top + h / 2) / 224) * 100 + "%" }}
-            >
-              <b>{text}</b>
-              <small>
-                {n} · {Math.round((n / total) * 100)}%
-              </small>
-            </div>
-          );
-        }),
-      )}
-    </div>
+    <button onClick={download} title="Download daily traffic">
+      <Download />
+      Export CSV
+    </button>
   );
 }
-export function MiniCharts({
-  rows,
-  links,
-  hours,
-}: {
-  rows: Row[];
-  links: Flow[];
-  hours: number[];
-}) {
-  const total = sum(links);
-  const names = [...new Set(links.map((l) => l.source))];
-  const breakdown = names
-    .map((name) => ({ name, n: sum(links.filter((l) => l.source === name)) }))
-    .sort((a, b) => b.n - a.n)
-    .slice(0, 5);
-  const max = Math.max(1, ...rows.map((r) => r.views));
-  const peak = Math.max(1, ...hours);
+
+export function Plot({ rows, bars = false }: { rows: Day[]; bars?: boolean }) {
+  const [index, select] = useState<number | null>(null);
+  const gradient = useId();
+  const item = index === null ? undefined : rows[index];
+  const peak = Math.max(...rows.map((r) => (bars ? r.views : r.visitors)));
+  const step = Math.max(1, Math.ceil(peak / 4));
+  const y = (n: number) => 100 - (100 * n) / (step * 4);
+  const x = (i: number) => (100 * (i + 0.5)) / rows.length;
+  const line = rows.map((r, i) => x(i) + "," + y(r.visitors)).join(" ");
+  const labels = Array.from({ length: 5 }, (_, i) =>
+    Math.round((i * (rows.length - 1)) / 4),
+  );
   return (
-    <div className="minis">
-      <section>
-        <b>Top sources</b>
-        <strong>
-          {names.length} {names.length === 1 ? "source" : "sources"}
-        </strong>
-        <svg viewBox="0 0 180 162" aria-label="Share of page views by source">
-          {Array.from({ length: 5 }, (_, i) => {
-            const item = breakdown[i],
-              r = 73 - i * 10;
-            return (
-              <g
-                key={i}
-                transform="rotate(-90 90 81)"
-                fill="none"
-                strokeWidth="6"
-              >
-                <circle
-                  cx="90"
-                  cy="81"
-                  r={r}
-                  stroke="var(--color-separator-border)"
-                />
-                {item && (
-                  <circle
-                    cx="90"
-                    cy="81"
-                    r={r}
-                    stroke={colors[(i + 3) % 5]}
-                    strokeLinecap="round"
-                    pathLength="100"
-                    strokeDasharray={(100 * item.n) / total + " 100"}
-                  >
-                    <title>{item.name + " · " + item.n + " views"}</title>
-                  </circle>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-      </section>
-      <section>
-        <b>Daily activity</b>
-        <strong>
-          {total} {total === 1 ? "view" : "views"}
-        </strong>
-        <svg viewBox="0 0 224 162" aria-label="Daily page views and visitors">
-          {[15, 50, 85, 120].map((y) => (
-            <path
-              key={y}
-              d={"M14 " + y + "H215"}
-              stroke="var(--color-border-button-default)"
-              strokeDasharray="3 3"
+    <section className="card plot">
+      <h2>
+        {bars ? <ChartColumnStacked /> : <ChartSpline />}
+        {bars ? "Page views" : "Daily visitors"}
+      </h2>
+      <p>
+        {bars ? "First and repeat views each day" : "Unique visitors per day"}
+      </p>
+      <div className="plot-area">
+        {[0, 1, 2, 3, 4].map((n) => (
+          <div key={n} className="gridline" style={{ top: n * 25 + "%" }}>
+            <span>{(4 - n) * step}</span>
+          </div>
+        ))}
+        {!bars && (
+          <svg
+            className="area"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <defs>
+              <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+                <stop stopColor="currentColor" stopOpacity=".52" />
+                <stop offset="1" stopColor="currentColor" stopOpacity=".04" />
+              </linearGradient>
+            </defs>
+            <polygon
+              points={x(0) + ",100 " + line + " " + x(rows.length - 1) + ",100"}
+              fill={"url(#" + gradient + ")"}
             />
-          ))}
+            <polyline
+              points={line}
+              vectorEffect="non-scaling-stroke"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
+          </svg>
+        )}
+        <div
+          className="hitbox"
+          role="slider"
+          aria-label={bars ? "Page views by date" : "Visitors by date"}
+          aria-valuemin={1}
+          aria-valuemax={rows.length}
+          aria-valuenow={(index ?? rows.length - 1) + 1}
+          aria-valuetext={
+            (item ?? rows.at(-1)!).day +
+            " · " +
+            (bars
+              ? (item ?? rows.at(-1)!).views
+              : (item ?? rows.at(-1)!).visitors)
+          }
+          tabIndex={0}
+          onFocus={() => select(rows.length - 1)}
+          onBlur={() => select(null)}
+          onKeyDown={(e) => {
+            if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+              e.preventDefault();
+              select(
+                Math.max(
+                  0,
+                  Math.min(
+                    rows.length - 1,
+                    (index ?? rows.length - 1) +
+                      (e.key === "ArrowLeft" ? -1 : 1),
+                  ),
+                ),
+              );
+            }
+          }}
+          onPointerMove={(e) => {
+            const b = e.currentTarget.getBoundingClientRect();
+            select(
+              Math.max(
+                0,
+                Math.min(
+                  rows.length - 1,
+                  Math.floor(((e.clientX - b.left) / b.width) * rows.length),
+                ),
+              ),
+            );
+          }}
+          onPointerLeave={() => select(null)}
+        >
           {rows.map((r, i) => (
-            <g key={r.day}>
-              {[r.views, r.visitors].map((v, k) =>
-                v ? (
-                  <circle
-                    key={k}
-                    cx={14 + (194 * i) / (rows.length - 1)}
-                    cy={120 - (104 * v) / max}
-                    r={k ? 4 : 7}
-                    fill={colors[k]}
-                    opacity=".8"
-                  >
-                    <title>
-                      {r.day + " · " + v + (k ? " visitors" : " views")}
-                    </title>
-                  </circle>
-                ) : null,
+            <div
+              key={r.day}
+              onClick={() => select(i)}
+              data-active={index === i}
+            >
+              {bars ? (
+                <>
+                  <i style={{ height: 100 - y(r.views - r.visitors) + "%" }} />
+                  <i style={{ height: 100 - y(r.visitors) + "%" }} />
+                </>
+              ) : (
+                (rows.length <= 7 || index === i) && (
+                  <b style={{ top: y(r.visitors) + "%" }} />
+                )
               )}
-            </g>
-          ))}
-          <text y="150" x="8" fill={colors[0]}>
-            ● Views
-          </text>
-          <text x="104" y="150" fill={colors[1]}>
-            ● Visitors
-          </text>
-        </svg>
-      </section>
-      <section>
-        <b>Visits by hour · IST</b>
-        <strong>Peak · {Math.max(...hours)}</strong>
-        <div className="heat">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => (
-            <div key={day}>
-              <small>{day}</small>
-              {hours.slice(i * 12, i * 12 + 12).map((n, j) => (
-                <span
-                  key={j}
-                  className={cx(
-                    n ? "bg-accent-500" : "bg-border-button-default",
-                  )}
-                  style={{ opacity: n ? 0.18 + (0.82 * n) / peak : 1 }}
-                  title={
-                    day +
-                    " " +
-                    2 * j +
-                    ":00–" +
-                    (2 * j + 2) +
-                    ":00 · " +
-                    n +
-                    " views"
-                  }
-                />
-              ))}
             </div>
           ))}
-          <div>
-            <small />
-            00
-            <small />
-            04
-            <small />
-            08
-            <small />
-            12
-            <small />
-            16
-            <small />
-            20
-          </div>
         </div>
-      </section>
-    </div>
+        {labels.map((i) => (
+          <small key={i} style={{ left: x(i) + "%" }}>
+            {rows[i].day.slice(5).replace("-", "/")}
+          </small>
+        ))}
+        {item && (
+          <output style={{ left: Math.min(74, Math.max(26, x(index!))) + "%" }}>
+            {item.day}
+            <br />
+            {bars ? item.views + " views" : item.visitors + " visitors"}
+          </output>
+        )}
+      </div>
+      <div className="key">
+        {bars ? (
+          <>
+            <i />
+            First view
+            <i />
+            Repeat views
+          </>
+        ) : (
+          <>
+            <i />
+            Visitors
+          </>
+        )}
+      </div>
+    </section>
   );
 }

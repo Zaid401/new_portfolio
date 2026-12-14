@@ -1,0 +1,209 @@
+﻿"use client";
+import { useRef, useState, useEffect, type ReactNode } from "react";
+import {
+  LayoutDashboard,
+  Inbox,
+  BookOpen,
+  LogOut,
+  Search,
+  PanelLeft,
+  Menu,
+  X,
+  Bell,
+  ChevronRight,
+  ArrowUpRight,
+} from "lucide-react";
+const tabs = [
+  { id: "overview", label: "Overview", Icon: LayoutDashboard },
+  { id: "enquiries", label: "Enquiries", Icon: Inbox },
+  { id: "blogs", label: "Blogs", Icon: BookOpen },
+] as const;
+type Tab = (typeof tabs)[number]["id"];
+export default function DashboardShell({
+  view,
+  reviewCount,
+  signOut,
+  children,
+}: {
+  view: Tab;
+  reviewCount: number;
+  signOut: () => Promise<void>;
+  children: ReactNode;
+}) {
+  const [compact, setCompact] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null),
+    confirm = useRef<HTMLDialogElement>(null),
+    search = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        search.current?.showModal();
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  const sidebar = (
+    <div className="side-inner">
+      <div className="desk-brand">
+        <svg viewBox="0 0 52 40" aria-hidden>
+          <path d="M11 4H21L12 28H21L18 36H0ZM27 4H52L49 12H30L29 16H47L40 36H21L24 28H33L35 24H19Z" />
+        </svg>
+        <div>
+          Lakshay Saxena<small>Admin dashboard</small>
+        </div>
+        <button
+          className="phone-only"
+          aria-label="Close sidebar"
+          onClick={() => drawer.current?.close()}
+        >
+          <X />
+        </button>
+      </div>
+      <nav aria-label="Dashboard">
+        <small>Workspace</small>
+        {tabs.map(({ id, label, Icon }) => (
+          <a
+            key={id}
+            aria-current={view === id ? "page" : undefined}
+            aria-label={label}
+            title={label}
+            href={"?tab=" + id}
+          >
+            <Icon />
+            <span>{label}</span>
+            {id === "enquiries" && reviewCount > 0 && <b>{reviewCount}</b>}
+          </a>
+        ))}
+      </nav>
+      <button
+        className="exit"
+        aria-label="Sign out"
+        title="Sign out"
+        onClick={() => {
+          drawer.current?.close();
+          confirm.current?.showModal();
+        }}
+      >
+        <LogOut />
+        <span>Sign out</span>
+      </button>
+    </div>
+  );
+  return (
+    <div className="desk dark" data-compact={compact}>
+      <aside>{sidebar}</aside>
+      <dialog
+        ref={drawer}
+        className="drawer"
+        aria-label="Sidebar"
+        onClick={(e) => {
+          if (e.target === drawer.current) drawer.current.close();
+        }}
+      >
+        {sidebar}
+      </dialog>
+      <main>
+        <div className="desk-top">
+          <button
+            className="wide-only"
+            aria-label="Toggle sidebar"
+            aria-expanded={!compact}
+            onClick={() => setCompact(!compact)}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="phone-only"
+            aria-label="Open sidebar"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <Menu />
+          </button>
+          <span>Portfolio</span>
+          <ChevronRight size={14} />
+          <b>{tabs.find((t) => t.id === view)?.label}</b>
+          <button
+            className="finder"
+            aria-label="Search workspace"
+            onClick={() => search.current?.showModal()}
+          >
+            <Search />
+            <span>Search workspace</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <a
+            href="?tab=enquiries"
+            className="alerts"
+            aria-label={reviewCount + " open enquiries"}
+            title={reviewCount + " open enquiries"}
+          >
+            <Bell />
+            {reviewCount > 0 && <i />}
+          </a>
+        </div>
+        <div className="desk-body">{children}</div>
+      </main>
+      <dialog ref={confirm} className="popup" aria-labelledby="exit-title">
+        <LogOut />
+        <h2 id="exit-title">Sign out of your dashboard?</h2>
+        <p>You’ll need to sign in again to continue.</p>
+        <form action={signOut}>
+          <button
+            autoFocus
+            type="button"
+            onClick={() => confirm.current?.close()}
+          >
+            Cancel
+          </button>
+          <button className="accent" type="submit">
+            Sign out
+          </button>
+        </form>
+      </dialog>
+      <dialog ref={search} className="popup" aria-label="Search workspace">
+        <form action="" method="get">
+          <input type="hidden" name="tab" value="enquiries" />
+          <input
+            autoFocus
+            type="search"
+            name="search"
+            aria-label="Search"
+            placeholder="Find a page or search enquiries"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button
+            type="button"
+            aria-label="Close search"
+            onClick={() => search.current?.close()}
+          >
+            <X />
+          </button>
+        </form>
+        {tabs
+          .filter((t) =>
+            t.label.toLowerCase().includes(query.trim().toLowerCase()),
+          )
+          .map(({ id, label, Icon }) => (
+            <a href={"?tab=" + id} key={id}>
+              <Icon />
+              {label}
+            </a>
+          ))}
+        {query.trim() && (
+          <a href={"?tab=enquiries&search=" + encodeURIComponent(query)}>
+            <ArrowUpRight />
+            Search enquiries for “{query}”
+          </a>
+        )}
+      </dialog>
+    </div>
+  );
+}
