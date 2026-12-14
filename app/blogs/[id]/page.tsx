@@ -1,4 +1,5 @@
-﻿import { cache } from "react";
+import { meta, absolute, person, Schema, pageNode, trail } from "@/lib/search";
+import { cache } from "react";
 import { post } from "@/lib/posts";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
@@ -8,14 +9,22 @@ const read = cache(async (id: string) => (await post(id)) ?? notFound());
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
   const p = await read((await params).id);
+
+  const path = "/blogs/" + p.id;
+  const base = meta(
+    path,
+    p.metaTitle || p.title,
+    p.metaDescription || p.summary,
+    p.cover ? path + "/cover?v=" + p.updated : undefined,
+  );
   return {
-    title: p.metaTitle || p.title + " · Field notes",
-    description: p.metaDescription || p.summary,
-    keywords: p.tags?.split(","),
+    ...base,
+    authors: [{ name: p.author }],
     openGraph: {
+      ...base.openGraph,
       type: "article",
-      title: p.metaTitle || p.title,
-      description: p.metaDescription || p.summary,
+      authors: [p.author],
+      modifiedTime: new Date(Math.max(p.updated, p.published!)).toISOString(),
       publishedTime: new Date(p.published!).toISOString(),
       section: p.category || undefined,
       tags: p.tags?.split(","),
@@ -26,6 +35,32 @@ export default async function Article({ params }: Props) {
   const p = await read((await params).id);
   return (
     <article className="reading">
+      <Schema
+        nodes={[
+          trail(["Field Notes", "/blogs"], [p.title, "/blogs/" + p.id]),
+          {
+            ...pageNode("BlogPosting", "/blogs/" + p.id, p.title),
+            headline: p.title,
+            description: p.metaDescription || p.summary,
+            author:
+              p.author === person.name
+                ? { "@id": person["@id"] }
+                : { "@type": "Person", name: p.author },
+            publisher: { "@id": person["@id"] },
+            mainEntityOfPage: absolute("/blogs/" + p.id),
+            datePublished: new Date(p.published!).toISOString(),
+            dateModified: new Date(
+              Math.max(p.updated, p.published!),
+            ).toISOString(),
+            image: p.cover
+              ? absolute("/blogs/" + p.id + "/cover?v=" + p.updated)
+              : undefined,
+            articleSection: p.category || undefined,
+            keywords: p.tags?.split(","),
+            wordCount: p.body.trim().split(/\s+/).length,
+          },
+        ]}
+      />
       <a href="/blogs">← All stories</a>
       {p.category && <small>{p.category}</small>}
       <h1>{p.title}</h1>
@@ -33,7 +68,13 @@ export default async function Article({ params }: Props) {
       <div className="byline">
         <i>{p.author[0]}</i>
         <div>
-          {p.author}
+          {p.author === person.name ? (
+            <a href="/#about" rel="author">
+              {p.author}
+            </a>
+          ) : (
+            p.author
+          )}
           <br />
           <small>
             {p.minutes} min read　·　
@@ -61,8 +102,8 @@ export default async function Article({ params }: Props) {
         </Markdown>
       </div>
       {p.tags && <p>{p.tags.split(",").join(" · ")}</p>}
-      <a className="glass action" href="/blogs/apply">
-        Apply to write ↗
+      <a className="glass action" href="/contact">
+        Discuss a project ↗
       </a>
     </article>
   );

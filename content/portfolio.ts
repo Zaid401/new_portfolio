@@ -50,6 +50,14 @@ export const services = [
 
 export const faqs = [
   [
+    "What can I automate in my business?",
+    "Start with a task your team repeats every week. I can route website enquiries to the right person, update a CRM or schedule approved posts. For decisions like pricing or refunds, we can keep a person in the approval step.",
+  ],
+  [
+    "Should I build a custom app or use existing software?",
+    "Try an existing product with a real task first. If your team still copies data between systems, an integration may be enough. A custom app makes sense when your business rules need features the available tools cannot handle.",
+  ],
+  [
     "How much will my project cost?",
     "Pricing depends on the features, integrations and design work you need. Send me your must-haves and a budget range. I’ll outline what fits, what can wait and how much the first release would cost.",
   ],

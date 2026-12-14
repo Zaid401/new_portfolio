@@ -2,16 +2,12 @@ import "@fontsource/anton/latin.css";
 import "@fontsource/caveat/latin-500.css";
 import "@fontsource-variable/manrope";
 import "./globals.css";
-import { profile } from "../content/portfolio";
+import { origin } from "@/lib/search";
 
-export const metadata = {
-  title: profile.name + " — Full Stack Developer & AI Automation",
-  description:
-    "Lakshay Saxena is a freelance developer in Kota, Rajasthan, India offering tech consultation, content strategy, AI automation, custom web apps and React Native mobile apps.",
-};
+export const metadata = { metadataBase: new URL(origin) };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body>{children}</body>
     </html>
   );

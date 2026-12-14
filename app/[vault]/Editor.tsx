@@ -15,6 +15,7 @@ import {
   Text,
 } from "lucide-react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { useState, useTransition } from "react";
@@ -140,6 +141,7 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
         heading: { levels: [2, 3] },
         link: { openOnClick: false },
       }),
+      TableKit,
       Markdown,
     ],
     immediatelyRender: false,
@@ -193,7 +195,7 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
           (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ||
           "draft";
         data.set("intent", action);
-        data.set("body", raw ? source : editor?.getMarkdown() || "");
+        data.set("body", source);
         data.set(
           "tags",
           Array.from(new Set([...tags, tag.trim()]))
@@ -375,7 +377,7 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
                     editor?.commands.setContent(source, {
                       contentType: "markdown",
                     });
-                  else setSource(editor?.getMarkdown() || "");
+
                   setRaw(!raw);
                 }}
               >

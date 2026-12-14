@@ -1,4 +1,10 @@
-﻿import { posts } from "@/lib/posts";
+import { meta, pageNode, Schema, trail, absolute } from "@/lib/search";
+export const metadata = meta(
+  "/blogs",
+  "Field Notes | AI Automation, Development & Business Growth",
+  "Read practical guides from Lakshay Saxena on AI workflows, building software and growing a small business, with examples from India.",
+);
+import { posts } from "@/lib/posts";
 import { Action } from "@/components/Links";
 import { BookOpen, Eye, Heart } from "lucide-react";
 export const dynamic = "force-dynamic";
@@ -6,6 +12,19 @@ export default async function Blogs() {
   const list = await posts();
   return (
     <>
+      <Schema
+        nodes={[
+          {
+            ...pageNode("Blog", "/blogs", "Field Notes"),
+            blogPost: list.map((p) => ({
+              "@type": "BlogPosting",
+              headline: p.title,
+              url: absolute("/blogs/" + p.id),
+            })),
+          },
+          trail(["Field Notes", "/blogs"]),
+        ]}
+      />
       <div className="journal-intro">
         <small>LAKSHAY SAXENA　/　BLOGS</small>
         <h1>

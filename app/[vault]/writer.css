@@ -211,3 +211,18 @@
 .desk .writer label textarea {
   min-height: 0;
 }
+
+.writer .tiptap table {
+  display: block;
+  overflow: auto;
+  max-width: 100%;
+  margin: 1em 0;
+}
+.writer .tiptap :is(td, th) {
+  border: 1px solid var(--line);
+  padding: 0.6em;
+  min-width: 8em;
+}
+.writer .tiptap th {
+  color: var(--highlight);
+}

@@ -246,3 +246,23 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
+
+.prose :is(ol, ul) {
+  padding-left: 1.5em;
+  margin-block: 1.2em;
+}
+.prose li + li {
+  margin-top: 0.5em;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid #ffffff20;
+  min-width: 9em;
+  text-align: left;
+}
+.prose th {
+  color: #ffac89;
+}
+.byline a {
+  color: inherit;
+}

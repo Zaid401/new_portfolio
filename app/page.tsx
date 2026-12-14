@@ -1,3 +1,11 @@
+import { Schema, meta, person, pageNode, absolute } from "@/lib/search";
+import { services } from "@/content/portfolio";
+import { projects } from "@/content/projects";
+export const metadata = meta(
+  "/",
+  "Lakshay Saxena | Full Stack Developer & AI Automation in Kota",
+  "Hire Lakshay Saxena, a freelance developer in Kota, Rajasthan, for AI automation, custom web apps, React Native development and technology consulting.",
+);
 import Activity from "../components/Activity";
 import Image from "next/image";
 import { ArrowDown, Globe2 } from "lucide-react";
@@ -51,7 +59,7 @@ function Hero() {
         </div>
         <h1>
           {profile.name.split(" ").map((s) => (
-            <span key={s}>{s}</span>
+            <span key={s}>{s} </span>
           ))}
         </h1>
       </div>
@@ -94,6 +102,35 @@ function Hero() {
 export default function Home() {
   return (
     <Motion>
+      <Schema
+        nodes={[
+          {
+            ...pageNode("ProfilePage", "/", profile.name),
+            mainEntity: { "@id": person["@id"] },
+          },
+          ...services.map(([name, description]) => ({
+            "@type": "Service",
+            name,
+            description,
+            provider: { "@id": person["@id"] },
+            url: absolute("/#expertise"),
+          })),
+          {
+            "@type": "ItemList",
+            name: "Selected projects",
+            itemListElement: projects.map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: {
+                "@type": "CreativeWork",
+                name: p.title,
+                description: p.description,
+                url: absolute("/#" + p.slug),
+              },
+            })),
+          },
+        ]}
+      />
       <Activity />
       <div className="talk">
         <Action href="#contact" text="Let's talk" />
@@ -109,9 +146,10 @@ export default function Home() {
               Meet Lakshay<span>.</span>
             </h2>
             <p>
-              I’m Lakshay, a freelance developer based in Kota, Rajasthan,
-              India. I build web apps and connect them to the tools teams use
-              every day.
+              I’m Lakshay Saxena, a freelance full stack developer in Kota,
+              Rajasthan, India. I build web and mobile apps and automate work
+              like routing enquiries, following up on quotes and scheduling
+              posts.
             </p>
             <p>
               I like starting with a simple question. What did you have to copy,

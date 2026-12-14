@@ -1,3 +1,4 @@
+import { meta, pageNode, Schema, trail, person } from "@/lib/search";
 import Activity from "../../components/Activity";
 import { SocialLinks } from "../../components/Footer";
 import { ArrowLeft } from "lucide-react";
@@ -6,7 +7,11 @@ import { profile, services } from "../../content/portfolio";
 import Enquiry from "./Enquiry";
 import "./contact.css";
 
-export const metadata = { title: "Start a project · Lakshay Saxena" };
+export const metadata = meta(
+  "/contact",
+  "Contact Lakshay Saxena | Freelance Developer in Kota",
+  "Discuss your web app, mobile app or AI workflow with Lakshay Saxena in Kota, Rajasthan. Share your goals, existing tools and timeline for a project estimate.",
+);
 export default async function Contact({
   searchParams,
 }: {
@@ -17,6 +22,15 @@ export default async function Contact({
   const selected = projects.find((item) => item.slug === project);
   return (
     <main className="contact-page">
+      <Schema
+        nodes={[
+          {
+            ...pageNode("ContactPage", "/contact", "Contact Lakshay Saxena"),
+            about: { "@id": person["@id"] },
+          },
+          trail(["Contact", "/contact"]),
+        ]}
+      />
       <Activity />
       <a
         href={
