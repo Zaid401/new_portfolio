@@ -1,0 +1,624 @@
+:root {
+  --orange: #ff4d12;
+  --inset: 5vw;
+  --dark: #080707;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html:has(.work-track) {
+  scroll-behavior: smooth;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  font-family: "Manrope Variable", sans-serif;
+  background: var(--dark);
+  color: #fff;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+::selection {
+  color: white;
+  background: #c53500;
+}
+.glass {
+  background: linear-gradient(125deg, #ffffff19, #ffffff05 50%, #ffffff12);
+  border-radius: 100px;
+  backdrop-filter: blur(0.45px) saturate(155%);
+  box-shadow:
+    inset 0 0 0 1px #ffffff36,
+    inset 0 1px 2px #ffffff60,
+    inset 0 -1px 3px #ffffff36,
+    0 6px 22px #0003;
+}
+.action,
+.down {
+  justify-content: center;
+}
+.action {
+  padding: 0 24px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: 700;
+  gap: 16px;
+}
+
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+  white-space: pre;
+  line-height: 1.45;
+}
+.roll span {
+  position: relative;
+  transition: transform 0.38s cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.roll span:after {
+  content: attr(data-letter);
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+:is(a, button):is(:hover, :focus-visible) .roll span {
+  transform: translateY(-100%);
+}
+.hero {
+  height: 100svh;
+  min-height: 650px;
+  max-height: 95vw;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 70% 42% at 55% 63%, #7a1c00, transparent), #060504;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: clamp(21px, 3.4vh, 44px) var(--inset) auto;
+  z-index: 3;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -1.1px;
+}
+.brand svg,
+.star,
+h2 span {
+  color: var(--orange);
+}
+nav {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 12px;
+}
+nav a {
+  padding: 15px 19px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+.talk .action {
+  background-color: #ff4d12;
+  box-shadow:
+    inset 0 1px 3px #ffefe4a8,
+    inset 0 -2px 4px #ffae6e70,
+    0 4px 30px #ff4d122b;
+}
+
+.poster,
+h1,
+h2 {
+  font-family: Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.poster {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  font-size: 25vw;
+  line-height: 1.16;
+  transform: translateX(-50%) scaleY(1.18);
+  transform-origin: center top;
+  letter-spacing: -0.028em;
+  color: transparent;
+  background: linear-gradient(
+    #ff6223 5%,
+    #ff4d12 22%,
+    #a32704 68%,
+    transparent 98%
+  );
+  background-clip: text;
+  z-index: -3;
+}
+.aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(
+    transparent 21%,
+    #000 46%,
+    #000 74%,
+    transparent 98%
+  );
+}
+.wave {
+  position: absolute;
+  inset: 0 -6%;
+  will-change: transform;
+}
+.wave svg {
+  width: 100%;
+  height: 100%;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, #07030190 65%, #050404ed 97%);
+  z-index: -1;
+}
+.portrait {
+  position: absolute;
+  top: 18%;
+  inset-inline: 0;
+  margin: auto;
+  width: min(47vw, 78svh);
+  height: min(87%, 62.5vw);
+  mask-image: linear-gradient(black 67%, transparent 96%);
+}
+.portrait img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 22px #2c09005c);
+}
+.intro,
+.role,
+.status,
+.location,
+.down {
+  position: absolute;
+}
+.intro,
+.role {
+  bottom: 17%;
+  text-shadow: 0 3px 18px #2d0c0066;
+}
+.intro,
+.status {
+  left: var(--inset);
+}
+.role,
+.location {
+  right: var(--inset);
+}
+.hello {
+  font:
+    500 clamp(38px, 4.25vw, 88px)/1 Caveat,
+    cursive;
+  transform: rotate(-7deg);
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  margin: 0 0 1.35vw -0.3vw;
+}
+.hello svg {
+  color: #fff;
+  width: 7vw;
+  transform: rotate(19deg);
+}
+h1 {
+  font-size: min(8.1vw, 13svh);
+  letter-spacing: -0.022em;
+  line-height: 1.045;
+}
+h1 span {
+  display: block;
+}
+.role {
+  width: 21vw;
+}
+.star {
+  width: 3.35vw;
+}
+.role p {
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.05em;
+  font-size: 2.04vw;
+  margin: 1vw 0 2vw;
+}
+.role p span {
+  color: #ff996f;
+}
+.role .action {
+  background-color: #09050455;
+}
+.status,
+.location,
+.down {
+  bottom: 6.2%;
+  translate: 0 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #75ef99;
+  box-shadow:
+    0 0 0 5px #58ff7c15,
+    0 0 14px #47ef7580;
+  margin: 0 4px;
+}
+.down {
+  width: 50px;
+  height: 50px;
+  left: 50%;
+  translate: -50% 50%;
+}
+.location time {
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid #ffffff50;
+  padding-left: 12px;
+}
+.section {
+  padding: 9vw var(--inset);
+  position: relative;
+}
+h2 {
+  font-size: 10vw;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 5vw;
+}
+#work,
+.curve {
+  background: linear-gradient(90deg, #ff6510, #ee320e);
+}
+.curve {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  height: clamp(120px, 24svh, 28vw);
+  border-radius: 50% 50% 0 0/100% 100% 0 0;
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+#work {
+  padding: 8vw 0 4vw;
+}
+#work h2 {
+  text-align: center;
+}
+summary small {
+  font-size: 15px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+details p,
+#about p {
+  line-height: 1.6;
+  font-size: clamp(17px, 1.35vw, 26px);
+  margin: 1.4em 0;
+}
+details {
+  border-top: 1px solid #fff4;
+  padding: 2.5vw 0;
+}
+details:last-child {
+  border-bottom: 1px solid #fff4;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  cursor: pointer;
+  font-size: 4vw;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary small {
+  color: var(--orange);
+}
+summary svg {
+  margin-right: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: transform 0.3s;
+}
+details[open] svg {
+  transform: rotate(45deg);
+}
+details p {
+  margin-left: calc(3vw + 20px);
+  color: #ddd;
+  max-width: 55ch;
+}
+#about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8vw;
+  background: radial-gradient(ellipse at 80% 65%, #bf3808, transparent 41%);
+}
+#about > div {
+  min-width: 0;
+}
+#about h2 {
+  margin-bottom: 2vw;
+}
+#about img {
+  flex: none;
+  aspect-ratio: 1;
+  width: 43%;
+  height: auto;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+
+@media (min-aspect-ratio: 19/10) {
+  .poster {
+    top: 8%;
+    transform: translateX(-50%) scaleY(0.94);
+  }
+  .role p {
+    font-size: min(2.04vw, 4svh);
+  }
+}
+@media (max-width: 1020px) {
+  .brand span {
+    display: none;
+  }
+  nav a {
+    padding: 13px 15px;
+  }
+  .action {
+    font-size: 14px;
+    padding: 0 19px;
+    gap: 9px;
+    height: 46px;
+  }
+  .role {
+    width: 22vw;
+  }
+  .role p {
+    font-size: 2.35vw;
+  }
+  .location time {
+    display: none;
+  }
+}
+@media (max-width: 900px) and (min-width: 701px) {
+  .portrait {
+    top: 24%;
+    width: 51vw;
+  }
+  .poster {
+    top: 14%;
+    transform: translateX(-50%) scaleY(1.52);
+  }
+  .intro,
+  .role {
+    bottom: 19%;
+  }
+  h1 {
+    font-size: 7.6vw;
+  }
+  .role p {
+    font-size: 2.35vw;
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    height: 100svh;
+    min-height: 690px;
+    max-height: 1000px;
+  }
+  header {
+    top: 18px;
+  }
+  .brand span {
+    display: block;
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 39px;
+  }
+  nav {
+    width: 100%;
+    top: 56px;
+    justify-content: space-around;
+    padding: 0 5px;
+  }
+  nav a {
+    font-size: 14px;
+    padding: 12px 6px;
+  }
+  .talk .action {
+    height: 41px;
+    padding: 0 15px;
+  }
+  .poster {
+    top: 132px;
+    transform: translateX(-50%) scaleY(1.55);
+  }
+  .portrait {
+    top: calc(134px + 6vw);
+    width: min(95vw, 55svh);
+    height: 73%;
+    mask-image: linear-gradient(black 35%, transparent 80%);
+  }
+  .hero:after {
+    background: linear-gradient(transparent 38%, #08050566 57%, #060505 90%);
+  }
+  .intro,
+  .role {
+    bottom: 14%;
+  }
+  h1 {
+    font-size: min(13vw, 8svh);
+  }
+  .hello {
+    font-size: 9vw;
+    margin-bottom: 3vw;
+  }
+  .hello svg {
+    width: 12vw;
+    height: 30px;
+  }
+  .role {
+    width: 39vw;
+  }
+  .role p {
+    font-size: 4.12vw;
+    margin: 1vw 0 3vw;
+  }
+  .role .action {
+    font-size: 13px;
+    height: 40px;
+    padding: 0 14px;
+  }
+  .star {
+    width: 6vw;
+  }
+  .location,
+  .status {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .down {
+    width: 40px;
+    height: 40px;
+  }
+  .section {
+    padding-block: 16vw;
+  }
+  h2 {
+    font-size: 14vw;
+  }
+  #work {
+    padding-top: 14vw;
+  }
+  summary small {
+    font-size: 12px;
+  }
+  summary {
+    font-size: 6vw;
+  }
+  details {
+    padding: 5vw 0;
+  }
+  #about {
+    flex-direction: column;
+    padding-bottom: 0;
+    background: radial-gradient(ellipse at 60% 76%, #bf3808, transparent 50%);
+  }
+  #about img {
+    flex: none;
+    aspect-ratio: 1;
+    width: 85%;
+  }
+}
+@media (max-width: 360px) {
+  .brand span {
+    font-size: 14px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .talk .action {
+    padding-inline: 12px;
+  }
+  .status,
+  .location {
+    font-size: 11px;
+  }
+  .role .action {
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+  }
+}
+
+.talk {
+  position: fixed;
+  top: clamp(21px, 3.4vh, 44px);
+  right: var(--inset);
+  z-index: 20;
+}
+header {
+  min-height: 50px;
+}
+@media (max-width: 700px) {
+  .talk {
+    top: 18px;
+  }
+  header {
+    min-height: 41px;
+  }
+}
+@media (max-width: 445px) {
+  .location {
+    max-width: 34vw;
+    line-height: 1.25;
+    text-align: right;
+    justify-content: flex-end;
+  }
+  .location svg {
+    flex-shrink: 0;
+  }
+  .location time {
+    display: none;
+  }
+}
+
+#about h2 {
+  font-size: 7vw;
+}
+@media (max-width: 700px) {
+  #about h2,
+  #faq h2,
+  #work h2 {
+    font-size: 11vw;
+  }
+}

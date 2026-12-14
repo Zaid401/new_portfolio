@@ -1,0 +1,22 @@
+@import "../../styles/globals.css";
+.desk {
+  --font-inter: "Inter Variable", sans-serif;
+  font-family: var(--font-inter);
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+.desk :is(h1, h2, h3) {
+  font: inherit;
+  text-transform: none;
+  letter-spacing: inherit;
+  margin: 0;
+}
+.desk button {
+  cursor: pointer;
+}
+.desk a {
+  color: var(--color-text-secondary);
+}
+.desk a:hover {
+  text-decoration: underline;
+}

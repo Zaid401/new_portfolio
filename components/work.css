@@ -1,0 +1,329 @@
+.project-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.project-actions .action {
+  font:
+    700 clamp(13px, 1vw, 18px) "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.02em;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  cursor: pointer;
+  color: white;
+  background-color: #6014006b;
+}
+.project-actions .action:first-child {
+  background: #fff;
+  color: #16110e;
+}
+
+dialog {
+  padding: clamp(20px, 4vw, 45px);
+  background: #171411;
+  border: 1px solid #fff4;
+  border-radius: 24px;
+  width: min(92%, 540px);
+  color: white;
+}
+dialog::backdrop {
+  background: #0009;
+  backdrop-filter: blur(10px);
+}
+dialog h4 {
+  font-size: 26px;
+  margin: 0 40px 20px 0;
+  line-height: 1.2;
+}
+dialog button {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  background: none;
+  border: 0;
+  color: white;
+  cursor: pointer;
+}
+dialog ol {
+  padding-left: 20px;
+  margin: 0;
+}
+dialog li {
+  margin-top: 15px;
+  padding-left: 8px;
+  line-height: 1.5;
+}
+dialog li::marker,
+dialog strong {
+  color: #ff895c;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  .project-actions .action {
+    height: 42px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 10px;
+  }
+  .project-actions {
+    gap: 7px;
+  }
+  .project-actions svg {
+    width: 16px;
+  }
+}
+.work-track {
+  position: relative;
+  --step: 62svh;
+}
+.scroll-distance {
+  height: calc(var(--step) * var(--last));
+  pointer-events: none;
+}
+.work-anchor {
+  position: absolute;
+  left: 0;
+}
+.work-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 32fr) minmax(0, 64fr);
+  gap: 4%;
+  align-items: center;
+  width: min(90%, 1550px, 168svh);
+  margin: auto;
+  min-height: 100svh;
+  padding-block: 3svh;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.timeline li {
+  position: relative;
+}
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  width: 1px;
+  height: 100%;
+  background: #ffffff61;
+  pointer-events: none;
+}
+.timeline li.reached:has(+ .reached)::after {
+  background: white;
+}
+.timeline a {
+  position: relative;
+  width: 100%;
+  padding: clamp(7px, 1.65svh, 24px) 0 clamp(7px, 1.65svh, 24px)
+    clamp(30px, 2.4vw, 50px);
+  min-height: 44px;
+  color: #311309;
+  transition: color 0.2s;
+}
+.timeline a::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid white;
+  border-radius: 50%;
+  z-index: 1;
+  background: #ff6110;
+}
+.timeline .reached a::before {
+  background: white;
+}
+.timeline a[aria-current]::before {
+  box-shadow: 0 0 0 5px #ffffff40;
+}
+.timeline a:is([aria-current], :hover, :focus-visible) {
+  color: #fff;
+}
+.project-name,
+.showcase h3,
+.work-list h3 {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.project-name strong,
+.showcase h3 strong,
+.work-list h3 strong {
+  font-size: clamp(17px, min(1.72vw, 2.9svh), 32px);
+  letter-spacing: -0.045em;
+  font-weight: 750;
+}
+.project-name > span,
+.showcase h3 span,
+.work-list h3 span {
+  font-size: clamp(13px, min(1.05vw, 1.95svh), 18px);
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+.showcase {
+  container-type: inline-size;
+  min-width: 0;
+}
+.banners {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(12px, 1.5vw, 28px);
+  box-shadow: 0 20px 42px #87220838;
+  background: #100e0b;
+}
+.banners > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #100e0b;
+}
+.banners > div:not(:first-child) {
+  transform: translateY(100%);
+}
+.banners img,
+.work-list img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.work-info p,
+.work-list p {
+  line-height: 1.5;
+  font-size: clamp(15px, min(1.16vw, 2.15svh), 21px);
+  font-weight: 550;
+  margin: clamp(14px, 2.5svh, 30px) 0;
+  max-width: 76ch;
+  color: #301004;
+  overflow-wrap: anywhere;
+}
+.number,
+.showcase h3 {
+  display: none;
+}
+.work-list {
+  width: min(90%, 860px);
+  margin: auto;
+}
+.work-list article {
+  position: relative;
+  padding: 35px 0 35px 26px;
+  border-left: 1px solid #fff7;
+}
+.work-list article:before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  left: -6px;
+  top: 44px;
+}
+.work-list img {
+  margin-top: 20px;
+  border-radius: 16px;
+}
+.work-list h3 strong,
+.showcase h3 strong {
+  font-size: clamp(22px, 5.7vw, 32px);
+}
+.work-list h3 span,
+.showcase h3 span {
+  font-size: clamp(14px, 3.6vw, 17px);
+}
+@media (max-width: 800px) {
+  .work-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-top: max(3svh, calc(50svh - min(30vw, 26svh) - 168px));
+    align-items: stretch;
+    gap: 2svh;
+    width: min(90%, 76svh);
+  }
+  .timeline {
+    display: flex;
+    justify-content: space-between;
+  }
+  .timeline li {
+    flex: 1;
+  }
+  .timeline a {
+    padding: 0 0 18px;
+    justify-content: center;
+  }
+  .timeline li:not(:last-child)::after {
+    left: 50%;
+    top: auto;
+    bottom: 7px;
+    width: 100%;
+    height: 1px;
+  }
+  .timeline a:before {
+    left: 50%;
+    top: auto;
+    bottom: 2px;
+    translate: -50% 0;
+  }
+  .number {
+    display: block;
+    font-size: 14px;
+    font-weight: 750;
+  }
+  .project-name {
+    display: none;
+  }
+  .showcase h3 {
+    display: grid;
+    margin-bottom: 2.5svh;
+  }
+  .work-info p {
+    font-size: clamp(14px, 2svh, 18px);
+  }
+}
+@media (max-height: 700px) {
+  .timeline a {
+    padding-block: 6px;
+  }
+  .work-info p {
+    margin-block: 12px;
+  }
+  .project-actions .action {
+    height: 42px;
+  }
+}
+@media (max-width: 800px) and (max-height: 700px) {
+  .timeline a {
+    padding-block: 0 16px;
+  }
+  .work-stage {
+    width: min(90%, 68svh);
+  }
+}
+@media (max-width: 370px) {
+  .project-actions .action {
+    font-size: 11.5px;
+    padding-inline: 8px;
+  }
+  .project-actions svg {
+    width: 14px;
+  }
+}

@@ -1,0 +1,56 @@
+﻿import "server-only";
+import { createClient } from "@libsql/client";
+import { createHmac } from "node:crypto";
+import { headers } from "next/headers";
+
+export function digest(value: string) {
+  return createHmac("sha256", process.env.APP_SECRET!)
+    .update(value)
+    .digest("hex");
+}
+async function connect() {
+  const url = process.env.TURSO_DATABASE_URL;
+  if (process.env.VERCEL && !url)
+    throw Error("Configure Turso for persistent storage");
+  const db = createClient({
+    url: url || "file:portfolio.db",
+    authToken: process.env.TURSO_AUTH_TOKEN,
+  });
+  await db.batch(
+    [
+      "CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY,created INTEGER,name TEXT,email TEXT,phone TEXT,company TEXT,subject TEXT,message TEXT,handled INTEGER DEFAULT 0)",
+      "CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,expires INTEGER)",
+      "CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,expires INTEGER,n INTEGER)",
+      "CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,created INTEGER,provider TEXT,visitor TEXT,page TEXT,source TEXT,kind TEXT,label TEXT,value REAL)",
+      "CREATE INDEX IF NOT EXISTS recent ON events(provider,created)",
+    ],
+    "write",
+  );
+  return db;
+}
+let ready: ReturnType<typeof connect> | undefined;
+export function database() {
+  return (ready ??= connect().catch((err) => {
+    ready = undefined;
+    throw err;
+  }));
+}
+export async function allowed(scope: string, max: number) {
+  const db = await database();
+  const h = await headers();
+  const ip = process.env.VERCEL
+    ? h.get("x-forwarded-for")?.split(",")[0]
+    : "local";
+  const now = Date.now();
+  const [, result] = await db.batch(
+    [
+      { sql: "DELETE FROM limits WHERE expires < ?", args: [now] },
+      {
+        sql: "INSERT INTO limits VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET n=n+1 RETURNING n",
+        args: [digest(scope + ip), now + 600000],
+      },
+    ],
+    "write",
+  );
+  return Number(result.rows[0].n) <= max;
+}

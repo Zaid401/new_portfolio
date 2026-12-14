@@ -1,0 +1,327 @@
+#expertise {
+  background: var(--dark);
+  --crest: 0;
+}
+#expertise:before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: min(8vw, 10svh);
+  background: inherit;
+  border-radius: 50% 50% 0 0/100% 100% 0 0;
+  transform-origin: bottom;
+  transform: scaleY(var(--crest));
+  pointer-events: none;
+}
+.accordion summary {
+  line-height: 1.22;
+  font-size: clamp(22px, 3.6vw, 68px);
+  letter-spacing: -0.045em;
+}
+.accordion details p {
+  margin-block: 0;
+  padding-block: 1.3em 0.4em;
+  max-width: 64ch;
+}
+#faq summary {
+  font-size: clamp(19px, 2.4vw, 46px);
+}
+#faq details {
+  padding-block: clamp(20px, 2vw, 38px);
+}
+.accordion summary small {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+}
+@supports (interpolate-size: allow-keywords) {
+  .accordion details {
+    interpolate-size: allow-keywords;
+  }
+  .accordion details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.38s cubic-bezier(0.22, 0.7, 0.25, 1),
+      content-visibility 0.38s allow-discrete;
+  }
+  .accordion details[open]::details-content {
+    block-size: auto;
+  }
+}
+#platforms {
+  height: 225svh;
+}
+.platform-stage {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.platform-stage h2,
+.invitation h2 {
+  font:
+    600 clamp(30px, min(5.85vw, 10.5svh), 114px)/1.09 "Manrope Variable",
+    sans-serif;
+  text-transform: none;
+  letter-spacing: -0.056em;
+  margin: 0;
+}
+.platform-stage h2 {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.platform-stage ul {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.platform-stage li {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(78px, 12vw, 235px);
+  height: min(10svh, 115px);
+}
+.platform-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.platform-stage .adobe {
+  left: 25%;
+  top: 24%;
+}
+.platform-stage .google {
+  left: 10%;
+  top: 53%;
+}
+.platform-stage .stripe {
+  left: 76%;
+  top: 23%;
+}
+.platform-stage .telegram {
+  left: 89%;
+  top: 53%;
+  height: min(14svh, 145px);
+}
+.platform-stage .discord {
+  left: 23%;
+  top: 77%;
+}
+.platform-stage .pinterest {
+  left: 51%;
+  top: 84%;
+}
+.platform-stage .reddit {
+  left: 76%;
+  top: 74%;
+}
+.platform-stage .telegram,
+.platform-stage .reddit {
+  filter: brightness(1.35);
+}
+#about {
+  overflow: clip;
+}
+#contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: max(14svh, 95px) var(--inset) 18px;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: radial-gradient(ellipse at bottom, #b4360a, transparent 69%);
+}
+
+.contact-panel {
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(78px, 9vw, 160px) 3vw;
+  padding: clamp(28px, 3.6vw, 72px);
+  align-items: start;
+  background:
+    linear-gradient(135deg, #ffffff12, transparent 50%, #ff99601a), #0c06044d;
+  border-radius: clamp(24px, 2.1vw, 50px);
+  backdrop-filter: blur(0.275px) saturate(135%);
+  text-shadow: 0 2px 16px #15090080;
+}
+.contact-panel .brand {
+  justify-self: start;
+  font-size: clamp(20px, 2vw, 42px);
+}
+.contact-panel .brand span {
+  display: inline;
+}
+.invitation {
+  text-align: right;
+  justify-self: end;
+}
+.invitation h2 {
+  font-size: clamp(33px, 3.8vw, 80px);
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.invitation .action {
+  background: white;
+  color: #16110e;
+  margin-top: clamp(18px, 2vw, 36px);
+  text-shadow: none;
+}
+.reach {
+  align-self: end;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.reach > span {
+  text-transform: uppercase;
+  font-size: clamp(12px, 1vw, 19px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.reach a {
+  font-size: clamp(16px, 1.6vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.footer-base {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 42px);
+}
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  align-self: end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.socials a,
+.footer-base {
+  font-weight: 650;
+  font-size: clamp(14px, 1.05vw, 20px);
+}
+
+.footer-base {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+@media (max-width: 800px) {
+  .platform-stage li {
+    width: 23vw;
+  }
+  .platform-stage .adobe {
+    left: 24%;
+    top: 18%;
+  }
+  .platform-stage .google {
+    left: 20%;
+    top: 34%;
+  }
+  .platform-stage .stripe {
+    left: 67%;
+    top: 15%;
+  }
+  .platform-stage .telegram {
+    left: 81%;
+    top: 30%;
+    height: 9svh;
+  }
+  .platform-stage .discord {
+    left: 20%;
+    top: 69%;
+  }
+  .platform-stage .reddit {
+    left: 79%;
+    top: 70%;
+  }
+  .platform-stage .pinterest {
+    top: 83%;
+  }
+  .platform-stage h2 {
+    font-size: 7.25vw;
+  }
+  #contact {
+  }
+
+  .contact-panel {
+    grid-template-columns: 100%;
+    gap: 22px;
+    padding: clamp(20px, 6vw, 46px);
+    background-color: #11090763;
+    backdrop-filter: blur(0.25px) saturate(145%);
+  }
+  .invitation {
+    text-align: left;
+    justify-self: start;
+    margin: 16px 0;
+  }
+  .invitation h2 {
+    font-size: clamp(28px, 7vw, 52px);
+  }
+
+  .reach a {
+    font-size: clamp(14px, 4.3vw, 21px);
+  }
+}
+@media (max-height: 500px) {
+  .platform-stage h2 {
+    font-size: min(6vw, 11svh);
+  }
+  .platform-stage li {
+    width: 16vw;
+    height: 11svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #platforms {
+    height: auto;
+  }
+  .platform-stage {
+    position: relative;
+  }
+  .accordion details::details-content {
+    transition: none;
+  }
+}
+
+.vortex {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 20%);
+}
+#contact {
+  background: radial-gradient(ellipse at bottom, #8a2604, transparent 74%);
+}
+.socials a {
+  width: 40px;
+  height: 44px;
+  justify-content: center;
+}
+.socials svg {
+  width: 21px;
+  height: 21px;
+}
+.contact-panel {
+  background-color: #0805056e;
+}
+@media (max-width: 800px) {
+  .socials {
+    justify-content: flex-start;
+  }
+}

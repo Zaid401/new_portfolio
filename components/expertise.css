@@ -1,0 +1,145 @@
+﻿#expertise {
+  position: relative;
+}
+.expertise-stage {
+  padding: 7vw var(--inset);
+}
+.expertise-intro {
+  min-height: 100lvh;
+  display: flex;
+  align-items: center;
+  padding: max(96px, 10svh) var(--inset);
+}
+.expertise-intro h2 {
+  font:
+    550 clamp(34px, 6vw, 126px)/1.1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  text-transform: none;
+  margin: 0 0 clamp(22px, 2vw, 38px);
+}
+.expertise-intro p {
+  max-width: 56ch;
+  font-size: clamp(17px, 1.35vw, 27px);
+  line-height: 1.55;
+  color: #eee;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 700px) {
+  .expertise-intro h2 {
+    font-size: 9.5vw;
+  }
+}
+
+.service-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(16px, 1.7vw, 36px);
+}
+.service {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, min(2vw, 3.8svh), 46px);
+  border-radius: 22px;
+  border: 1px solid #ffffff36;
+  background: #171616;
+  color: white;
+  position: relative;
+  isolation: isolate;
+}
+.service:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #ff750b, var(--orange) 45%, #da2608);
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+.service:hover:before,
+.service:focus-within:before {
+  opacity: 1;
+}
+.service-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: auto;
+  padding-bottom: 24px;
+  font-weight: 650;
+}
+.service-top a {
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #fff6;
+  width: 46px;
+  height: 46px;
+}
+.service:is(:hover, :focus-within) .service-top a {
+  background: #fff;
+  color: #111;
+}
+.service h3 {
+  font-size: clamp(25px, min(2.55vw, 4.3svh), 52px);
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+}
+.service p,
+.service ul {
+  font-size: clamp(15px, min(1.1vw, 2svh), 21px);
+  line-height: 1.5;
+  margin-top: 1em;
+}
+.service ul {
+  padding-left: 1.15em;
+  margin-bottom: 0;
+  font-weight: 700;
+}
+.service li + li {
+  margin-top: 0.25em;
+}
+.service-scroll.sliding {
+  height: 360svh;
+}
+.sliding .expertise-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+}
+
+.sliding .service-track {
+  position: relative;
+  flex-direction: row-reverse;
+  display: flex;
+  width: max-content;
+  padding-inline: var(--inset);
+}
+.sliding .service {
+  width: min(84vw, clamp(365px, 30vw, 640px));
+  min-height: min(59svh, 35vw);
+}
+@media (max-width: 700px) {
+  .sliding .service {
+    min-height: min(58svh, 520px);
+  }
+  .service p,
+  .service ul {
+    font-size: 15px;
+  }
+}
+
+@media (hover: none) {
+  .service.current:before {
+    opacity: 1;
+  }
+  .service.current .service-top a {
+    background: white;
+    color: #111;
+  }
+}
