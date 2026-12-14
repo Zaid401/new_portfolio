@@ -14,14 +14,14 @@ export async function track(id: string, token: string, like?: boolean) {
     [
       {
         sql:
-          "INSERT INTO readers(post,reader,liked) SELECT id,?,? FROM posts WHERE id=? AND published IS NOT NULL ON CONFLICT(post,reader) " +
+          "INSERT INTO readers(post,reader,liked) SELECT id,?,? FROM posts WHERE id=? AND published <= CAST(strftime('%s','now') AS INTEGER)*1000 ON CONFLICT(post,reader) " +
           (typeof like === "boolean"
             ? "DO UPDATE SET liked=excluded.liked"
             : "DO NOTHING"),
         args: [reader, Number(like === true), id],
       },
       {
-        sql: "SELECT count(*) views,sum(liked) likes,max(CASE WHEN reader=? THEN liked ELSE 0 END) mine FROM readers WHERE post=? AND EXISTS(SELECT 1 FROM posts WHERE id=? AND published IS NOT NULL)",
+        sql: "SELECT count(*) views,sum(liked) likes,max(CASE WHEN reader=? THEN liked ELSE 0 END) mine FROM readers WHERE post=? AND EXISTS(SELECT 1 FROM posts WHERE id=? AND published <= CAST(strftime('%s','now') AS INTEGER)*1000)",
         args: [reader, id, id],
       },
     ],

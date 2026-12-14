@@ -6,7 +6,7 @@ export async function GET(
   const { id } = await params;
   const db = await database();
   const { rows } = await db.execute({
-    sql: "SELECT banner FROM posts WHERE id=? AND published IS NOT NULL",
+    sql: "SELECT banner FROM posts WHERE id=? AND published <= CAST(strftime('%s','now') AS INTEGER)*1000",
     args: [id],
   });
   const data = rows[0]?.banner;

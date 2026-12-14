@@ -18,8 +18,11 @@ import type { Post } from "@/lib/posts";
 import { remove, duplicate } from "./publishing";
 import { date, Metrics } from "./Metrics";
 type Article = Omit<Post, "body">;
+function state(p: Article) {
+  return p.scheduled ? "Scheduled" : p.published ? "Published" : "Draft";
+}
 function Banner({ item }: { item: Article }) {
-  return item.cover && item.published ? (
+  return item.cover && item.published && !item.scheduled ? (
     <span
       className="thumb"
       style={{
@@ -53,9 +56,9 @@ export default function Library({
   const rows = items
     .filter(
       (p) =>
-        (!status || !!p.published === (status === "Published")) &&
+        (!status || state(p) === status) &&
         (!author || author === p.author) &&
-        [p.title, p.summary, p.author]
+        [p.title, p.summary, p.author, p.category || "", p.tags || ""]
           .join(" ")
           .toLowerCase()
           .includes(query.toLowerCase()),
@@ -72,13 +75,7 @@ export default function Library({
   function download() {
     exportCsv("blogs.csv", [
       ["Title", "Author", "Status", "Views", "Likes"],
-      ...rows.map((r) => [
-        r.title,
-        r.author,
-        r.published ? "Published" : "Draft",
-        r.views,
-        r.likes,
-      ]),
+      ...rows.map((r) => [r.title, r.author, state(r), r.views, r.likes]),
     ]);
   }
   return (
@@ -122,6 +119,7 @@ export default function Library({
         <select aria-label="Status" onChange={(e) => filter(e.target.value)}>
           <option value="">All statuses</option>
           <option>Published</option>
+          <option>Scheduled</option>
           <option>Draft</option>
         </select>
         <select aria-label="Author" onChange={(e) => choose(e.target.value)}>
@@ -165,7 +163,7 @@ export default function Library({
                   <b>{r.title}</b>
                   <small>{r.summary}</small>
                 </span>
-                <mark>{r.published ? "Published" : "Draft"}</mark>
+                <mark>{state(r)}</mark>
                 <span>
                   {r.views} views
                   <small>{date.format(r.updated).split(",")[0]}</small>
@@ -192,13 +190,18 @@ export default function Library({
               <Banner item={p} />
               <div>
                 <h2>{p.title}</h2>
-                <mark>{p.published ? "Published" : "Draft"}</mark>
+                <mark>{state(p)}</mark>
               </div>
             </div>
             <div className="brief">
               <b>{p.author}</b>
               <p>Updated {date.format(p.updated)}</p>
-              {!!p.published && <p>Published {date.format(p.published)}</p>}
+              {!!p.published && (
+                <p>
+                  {p.scheduled ? "Scheduled" : "Published"}{" "}
+                  {date.format(p.published)}
+                </p>
+              )}
               <p>Slug · {p.id}</p>
             </div>
             <div className="actions">
@@ -215,7 +218,7 @@ export default function Library({
                 <Pencil />
                 Edit blog
               </a>
-              {!!p.published && (
+              {!!p.published && !p.scheduled && (
                 <a href={"/blogs/" + p.id} target="_blank" rel="noreferrer">
                   <ArrowUpRight />
                   View live

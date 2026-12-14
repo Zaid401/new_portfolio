@@ -1,0 +1,213 @@
+.desk .writer {
+  display: grid;
+  gap: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(125deg, #181412, #101010 42%);
+  padding: clamp(15px, 1.6vw, 32px);
+  font-size: 13px;
+}
+.writer .write-head {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.desk .write-head h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.desk .write-head > .lucide,
+.desk .upload > .lucide {
+  color: var(--highlight);
+  width: 27px;
+  height: 27px;
+}
+.desk .write-head a {
+  margin-left: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
+}
+.write-grid,
+.write-side,
+.write-main,
+.write-pair,
+.writer section {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.write-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(284px, 28%);
+  gap: 22px;
+}
+.write-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.writer label {
+  font-weight: 550;
+  min-width: 0;
+}
+.writer small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.writer label > small {
+  float: right;
+}
+.writer span small {
+  display: block;
+  margin-top: 3px;
+}
+.desk
+  .writer
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea) {
+  display: block;
+  background: #181717;
+  padding: 10px 12px;
+  border: 1px solid #3d3835;
+  border-radius: 9px;
+  font:
+    400 14px/1.5 "Inter Variable",
+    sans-serif;
+  color: #eee;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  resize: vertical;
+}
+.writer input:read-only {
+  color: var(--muted);
+}
+.writer section,
+.writer .upload,
+.writing {
+  background: #161413;
+  border: 1px solid #39302b;
+  border-radius: 13px;
+  min-width: 0;
+}
+.writer section,
+.writer .upload {
+  padding: 18px;
+  gap: 14px;
+}
+.writer .upload,
+.writer .radio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.writer .radio {
+  gap: 12px;
+}
+.writer input {
+  accent-color: #ed7544;
+}
+.writer .upload {
+  background: linear-gradient(110deg, #241b16, #161514);
+}
+.writer .upload:focus-within,
+.writer .upload:hover {
+  border-color: var(--highlight);
+}
+.writer .upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  max-width: 100%;
+}
+.writer .banner-check {
+  max-height: 160px;
+  border-radius: 10px;
+}
+.desk .writer .toolbar {
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 13px 13px 0 0;
+  padding: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.writer .toolbar small {
+  margin-left: auto;
+  padding: 6px;
+}
+.desk .writer .toolbar .format {
+  gap: 2px;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.desk .writer .writing :is(.tiptap, textarea) {
+  background: #121212;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  padding: 20px;
+  margin: 0;
+  font-size: 16px;
+  min-height: 310px;
+}
+.desk .writer .writing textarea {
+  font-family: monospace;
+}
+.writer .writing .tiptap:has(> p:only-child > br:only-child):before {
+  content: "Start writing your blog…";
+  color: #948e89;
+  position: absolute;
+  pointer-events: none;
+}
+.writer .article-preview img {
+  max-width: 100%;
+}
+.writer .write-end {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.writer .write-end p {
+  margin-right: auto;
+}
+.writer [role="alert"] {
+  color: #ffac91;
+}
+@media (max-width: 1150px) {
+  .write-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .write-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 690px) {
+  .write-pair,
+  .write-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .writer .write-end p {
+    width: 100%;
+  }
+  .desk .write-head a {
+    margin: 0;
+  }
+  .desk .writer .toolbar button {
+    padding: 7px;
+  }
+  .write-head > svg {
+    display: none;
+  }
+}
+
+.desk .writer label textarea {
+  min-height: 0;
+}

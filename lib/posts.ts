@@ -1,6 +1,11 @@
 ﻿import "server-only";
 import { database } from "./db";
 export type Post = {
+  category: string | null;
+  tags: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  scheduled: number;
   id: string;
   title: string;
   author: string;
@@ -14,16 +19,16 @@ export type Post = {
   minutes: number;
 };
 const fields =
-  "id,title,author,summary,updated,published,banner IS NOT NULL cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes";
+  "category,tags,metaTitle,metaDescription,coalesce(published > CAST(strftime('%s','now') AS INTEGER)*1000,0) scheduled,id,title,author,summary,updated,published,banner IS NOT NULL cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes";
 export async function posts(admin = false) {
   const db = await database();
   const { rows } = await db.execute(
     "SELECT " +
       fields +
-      ",max(1,cast(length(body)/1100 as integer)+1) minutes FROM posts " +
+      ",max(1,cast(length(body)/1100 as integer)+1) minutes FROM posts LEFT JOIN post_meta ON post_id=id " +
       (admin
         ? "ORDER BY updated DESC"
-        : "WHERE published IS NOT NULL ORDER BY published DESC"),
+        : "WHERE published <= CAST(strftime('%s','now') AS INTEGER)*1000 ORDER BY published DESC"),
   );
   return rows as unknown as Omit<Post, "body">[];
 }
@@ -33,8 +38,10 @@ export async function post(id: string, admin = false) {
     sql:
       "SELECT " +
       fields +
-      ",body FROM posts WHERE id=?" +
-      (admin ? "" : " AND published IS NOT NULL"),
+      ",body FROM posts LEFT JOIN post_meta ON post_id=id WHERE id=?" +
+      (admin
+        ? ""
+        : " AND published <= CAST(strftime('%s','now') AS INTEGER)*1000"),
     args: [id],
   });
   const row = r.rows[0] as unknown as Post | undefined;

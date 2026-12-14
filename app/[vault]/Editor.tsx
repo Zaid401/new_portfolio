@@ -18,8 +18,20 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/base/buttons/button";
-import { Input } from "@/components/base/input/input";
+import { useEffect, type ChangeEvent } from "react";
+import {
+  SquarePen,
+  ArrowLeft,
+  ImagePlus,
+  Search,
+  Tags,
+  Send,
+  Eye,
+  X,
+} from "lucide-react";
+import RenderMarkdown from "react-markdown";
+import gfm from "remark-gfm";
+import "./writer.css";
 import type { Post } from "@/lib/posts";
 import { save } from "./publishing";
 export default function Editor({ slug, item }: { slug: string; item?: Post }) {
@@ -27,6 +39,101 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
     [source, setSource] = useState(item?.body || ""),
     [error, setError] = useState(""),
     [pending, start] = useTransition();
+  const [preview, show] = useState(false),
+    [banner, upload] = useState(""),
+    [notice, notify] = useState(""),
+    [tag, setTag] = useState("");
+  const storage =
+    "blog-editor-" + (item?.id || "new") + "-" + (item?.updated || 0);
+  const [draft, setDraft] = useState({
+    title: item?.title || "",
+    author: item?.author || "Lakshay Saxena",
+    summary: item?.summary || "",
+    permalink: item?.id || "",
+    category: item?.category || "",
+    tags: item?.tags || "",
+    metaTitle: item?.metaTitle || "",
+    metaDescription: item?.metaDescription || "",
+    schedule: item?.scheduled
+      ? new Date(item.published! + 19800000).toISOString().slice(0, 16)
+      : "",
+  });
+  const [intent, choose] = useState(
+    item?.scheduled ? "schedule" : item?.published ? "publish" : "draft",
+  );
+  const [dirty, markDirty] = useState(false);
+  function update(key: keyof typeof draft, value: string) {
+    setDraft((prev) => ({ ...prev, [key]: value }));
+    markDirty(true);
+  }
+  function field(key: keyof typeof draft) {
+    return {
+      name: key,
+      value: draft[key],
+      onChange: (
+        event: ChangeEvent<
+          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >,
+      ) => update(key, event.target.value),
+    };
+  }
+  const permalink =
+    draft.permalink ||
+    draft.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(0, 90)
+      .replace(/^-|-$/g, "");
+  const tags = draft.tags.split(",").filter(Boolean);
+  function addTag() {
+    const value = tag.trim().replaceAll(",", "");
+    if (!value) return;
+    const next = Array.from(new Set([...tags, value])).join(",");
+    if (next.length > 300)
+      return setError("Use up to 300 characters for tags.");
+    update("tags", next);
+    setTag("");
+  }
+  const [recovery, recover] = useState(false);
+  useEffect(() => {
+    try {
+      recover(!!sessionStorage.getItem(storage));
+    } catch {
+      notify("Browser recovery unavailable");
+    }
+  }, [storage]);
+  useEffect(() => {
+    if (!dirty || pending || recovery) return;
+    const timer = setTimeout(() => {
+      try {
+        sessionStorage.setItem(storage, JSON.stringify({ draft, source }));
+        notify("Text saved in this tab");
+      } catch {
+        notify("Browser recovery unavailable");
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [draft, source, dirty, pending, storage, recovery]);
+  useEffect(
+    () => () => {
+      if (banner) URL.revokeObjectURL(banner);
+    },
+    [banner],
+  );
+  function restore(load: boolean) {
+    try {
+      if (load) {
+        const snapshot = JSON.parse(sessionStorage.getItem(storage) || "");
+        setDraft(snapshot.draft);
+        setSource(snapshot.source);
+        setRaw(true);
+        markDirty(true);
+      } else sessionStorage.removeItem(storage);
+    } catch {
+      setError("Could not recover this version.");
+    }
+    recover(false);
+  }
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -36,6 +143,10 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
       Markdown,
     ],
     immediatelyRender: false,
+    onUpdate: ({ editor }) => {
+      setSource(editor.getMarkdown());
+      markDirty(true);
+    },
     content: item?.body || "",
     contentType: "markdown",
     shouldRerenderOnTransaction: true,
@@ -74,160 +185,390 @@ export default function Editor({ slug, item }: { slug: string; item?: Post }) {
   ] as const;
   return (
     <form
-      className="compose mail"
+      className="compose writer"
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        const action =
+          (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ||
+          "draft";
+        data.set("intent", action);
         data.set("body", raw ? source : editor?.getMarkdown() || "");
         data.set(
-          "intent",
-          (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ||
-            "draft",
+          "tags",
+          Array.from(new Set([...tags, tag.trim()]))
+            .filter(Boolean)
+            .join(","),
         );
+        if (
+          item?.published &&
+          action === "draft" &&
+          !confirm("Move this article back to a private draft?")
+        )
+          return;
         start(async () => {
           try {
-            setError(await save(slug, item?.id || "", data));
+            const result = await save(slug, item?.id || "", data);
+            if (result) return setError(result);
+            markDirty(false);
+            try {
+              sessionStorage.removeItem(storage);
+            } catch {}
+            window.location.assign("?tab=blogs");
           } catch {
             setError(
-              "Unable to save. Please check your session and try again.",
+              "Could not save the article. Check your connection and try again.",
             );
           }
         });
       }}
     >
-      <div className="tools">
-        <strong>{item ? "Edit article" : "New article"}</strong>
-        <a href="?tab=blogs">Cancel</a>
+      <div className="write-head">
+        <SquarePen />
+        <div>
+          <h1>{item ? "Edit blog" : "Create new blog"}</h1>
+          <p>Write, preview and publish your article.</p>
+        </div>
+        <a href="?tab=blogs">
+          <ArrowLeft />
+          Back to blogs
+        </a>
       </div>
-      <Input
-        label="Title"
-        name="title"
-        isRequired
-        maxLength={160}
-        defaultValue={item?.title}
-      />
-      <Input
-        label="Author"
-        name="author"
-        isRequired
-        maxLength={80}
-        defaultValue={item?.author || "Lakshay Saxena"}
-      />
-      <Input
-        label="Short introduction"
-        name="summary"
-        isRequired
-        maxLength={340}
-        defaultValue={item?.summary}
-      />
-      <label>
-        Banner · 16:9 · up to 3 MB{" "}
-        <input
-          type="file"
-          name="banner"
-          accept="image/jpeg,image/webp,image/png"
-          onChange={(e) =>
-            e.target.setCustomValidity(
-              (e.target.files?.[0]?.size || 0) > 3145728
-                ? "Choose a smaller banner."
-                : "",
-            )
-          }
-        />
-      </label>
-      {!!item?.cover && (
-        <label>
-          <input type="checkbox" name="remove" /> Remove current banner
-        </label>
+      {recovery && (
+        <div className="actions">
+          Recover unsaved text from this tab?
+          <button type="button" onClick={() => restore(true)}>
+            Restore
+          </button>
+          <button type="button" onClick={() => restore(false)}>
+            Discard
+          </button>
+        </div>
       )}
-      <label>
-        Import Markdown{" "}
-        <input
-          type="file"
-          accept=".md,.markdown,.txt"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            if (f.size > 480000) return setError("File too large.");
-            if (
-              (raw ? source : editor?.getText()) &&
-              !confirm("Replace the article body?")
-            )
-              return;
-            setSource(await f.text());
-            setRaw(true);
-          }}
-        />
-      </label>
-      <div className="format toolbar" role="group" aria-label="Text formatting">
-        <button
-          type="button"
-          className="mode"
-          disabled={!editor}
-          onClick={() => {
-            if (raw)
-              editor?.commands.setContent(source, { contentType: "markdown" });
-            else setSource(editor?.getMarkdown() || "");
-            setRaw(!raw);
-          }}
-        >
-          {raw ? <Text /> : <FileCode2 />}
-          {raw ? "Rich text" : "Markdown"}
-        </button>
-        {!raw &&
-          editor &&
-          buttons.map(([Icon, name, run, mark]) => (
-            <button
-              key={name}
-              type="button"
-              title={name}
-              aria-label={name}
-              aria-pressed={
-                mark
-                  ? editor.isActive(mark)
-                  : name === "H2" || name === "H3"
-                    ? editor.isActive("heading", {
-                        level: name === "H2" ? 2 : 3,
-                      })
-                    : undefined
-              }
-              disabled={
-                name === "Undo"
-                  ? !editor.can().undo()
-                  : name === "Redo"
-                    ? !editor.can().redo()
-                    : false
-              }
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => run()}
+      <div className="write-grid">
+        <div className="write-main">
+          <div className="write-pair">
+            <label>
+              Title *
+              <input
+                required
+                maxLength={160}
+                placeholder="What’s your article about?"
+                {...field("title")}
+              />
+            </label>
+            <label>
+              Slug{" "}
+              <input
+                name="permalink"
+                readOnly={!!item}
+                maxLength={90}
+                value={permalink}
+                placeholder="your-article-url"
+                onChange={(e) => update("permalink", e.target.value)}
+              />
+            </label>
+            <label>
+              Author *<input required maxLength={80} {...field("author")} />
+            </label>
+            <label>
+              Category
+              <input
+                list="categories"
+                placeholder="Choose or type a category"
+                maxLength={60}
+                {...field("category")}
+              />
+              <datalist id="categories">
+                {[
+                  "Development",
+                  "AI & Automation",
+                  "Business",
+                  "Growth",
+                  "Tech Strategy",
+                ].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </datalist>
+            </label>
+          </div>
+          <label>
+            Short introduction *<small>{draft.summary.length} / 340</small>
+            <textarea
+              required
+              maxLength={340}
+              rows={2}
+              placeholder="Give readers a reason to keep reading."
+              {...field("summary")}
+            />
+          </label>
+          <div className="write-pair">
+            <label className="upload">
+              <ImagePlus />
+              <span>
+                Blog banner (16:9)
+                <small>
+                  {banner
+                    ? "Replace selected image"
+                    : "JPG, PNG or WebP up to 3 MB"}
+                </small>
+              </span>
+              <input
+                type="file"
+                name="banner"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && file.size > 3145728) {
+                    e.target.value = "";
+                    upload("");
+                    return setError("Banner must be under 3 MB.");
+                  }
+                  upload(file ? URL.createObjectURL(file) : "");
+                  setError("");
+                }}
+              />
+            </label>
+            <label className="upload">
+              <FileCode2 />
+              <span>
+                Import Markdown<small>Load a .md or .txt file</small>
+              </span>
+              <input
+                type="file"
+                accept=".md,.markdown,.txt"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  if (file.size > 480000) return setError("File too large.");
+                  if (source && !confirm("Replace the article body?")) return;
+                  setSource(await file.text());
+                  setRaw(true);
+                  show(false);
+                  markDirty(true);
+                }}
+              />
+            </label>
+          </div>
+          {banner && (
+            <img className="banner-check" src={banner} alt="Selected banner" />
+          )}
+          {!!item?.cover && !banner && (
+            <label>
+              <input name="remove" type="checkbox" /> Remove existing banner
+            </label>
+          )}
+          <div className="writing">
+            <div
+              className="format toolbar"
+              role="group"
+              aria-label="Text formatting"
             >
-              <Icon />
-            </button>
-          ))}
+              <button
+                type="button"
+                className="mode"
+                disabled={!editor}
+                onClick={() => {
+                  show(false);
+                  if (raw)
+                    editor?.commands.setContent(source, {
+                      contentType: "markdown",
+                    });
+                  else setSource(editor?.getMarkdown() || "");
+                  setRaw(!raw);
+                }}
+              >
+                {raw ? <Text /> : <FileCode2 />}
+                {raw ? "Rich text" : "Markdown"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={preview}
+                onClick={() => show(!preview)}
+              >
+                <Eye />
+                {preview ? "Continue editing" : "Preview"}
+              </button>
+              <small>
+                {source.trim() ? source.trim().split(/\s+/).length : 0} words
+              </small>
+              {!preview && !raw && editor && (
+                <div className="format">
+                  {buttons.map(([Icon, name, run, mark]) => (
+                    <button
+                      key={name}
+                      type="button"
+                      title={name}
+                      aria-label={name}
+                      aria-pressed={
+                        mark
+                          ? editor.isActive(mark)
+                          : name === "H2" || name === "H3"
+                            ? editor.isActive("heading", {
+                                level: name === "H2" ? 2 : 3,
+                              })
+                            : undefined
+                      }
+                      disabled={
+                        name === "Undo"
+                          ? !editor.can().undo()
+                          : name === "Redo"
+                            ? !editor.can().redo()
+                            : false
+                      }
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => run()}
+                    >
+                      <Icon />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {preview ? (
+              <div className="tiptap article-preview">
+                <h1>{draft.title}</h1>
+                <p>{draft.summary}</p>
+                <RenderMarkdown remarkPlugins={[gfm]}>{source}</RenderMarkdown>
+              </div>
+            ) : raw ? (
+              <textarea
+                aria-label="Markdown source"
+                placeholder="Start writing in Markdown…"
+                rows={12}
+                value={source}
+                onChange={(e) => {
+                  markDirty(true);
+                  setSource(e.target.value);
+                }}
+              />
+            ) : (
+              <EditorContent editor={editor} />
+            )}
+          </div>
+        </div>
+        <div className="write-side">
+          <section>
+            <h2>
+              <Send />
+              Publish
+            </h2>
+            {[
+              ["publish", "Publish now", "Make the article public."],
+              [
+                "schedule",
+                "Schedule for later",
+                "Select a future time in India.",
+              ],
+              ["draft", "Save as draft", "Keep the article private."],
+            ].map(([key, label, detail]) => (
+              <label className="radio" key={key}>
+                <input
+                  type="radio"
+                  name="visibility"
+                  checked={intent === key}
+                  onChange={() => choose(key)}
+                />
+                <span>
+                  {label}
+                  <small>{detail}</small>
+                </span>
+              </label>
+            ))}
+            {intent === "schedule" && (
+              <label>
+                Publish at (IST)
+                <input type="datetime-local" {...field("schedule")} />
+              </label>
+            )}
+          </section>
+          <section>
+            <h2>
+              <Search />
+              SEO
+            </h2>
+            <p>Customise how your article appears in search.</p>
+            <label>
+              Meta title<small>{draft.metaTitle.length} / 60</small>
+              <input
+                placeholder={draft.title || "Search result title"}
+                maxLength={60}
+                {...field("metaTitle")}
+              />
+            </label>
+            <label>
+              Meta description
+              <small>{draft.metaDescription.length} / 160</small>
+              <textarea
+                placeholder="Summarise what the reader will learn."
+                rows={3}
+                maxLength={160}
+                {...field("metaDescription")}
+              />
+            </label>
+          </section>
+          <section>
+            <h2>
+              <Tags />
+              Tags
+            </h2>
+            <input
+              aria-label="Add a tag"
+              placeholder="Type a tag and press Enter"
+              maxLength={45}
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === ",") {
+                  e.preventDefault();
+                  addTag();
+                }
+              }}
+            />
+            <div className="actions">
+              {tags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-label={"Remove " + t}
+                  onClick={() =>
+                    update("tags", tags.filter((x) => x !== t).join(","))
+                  }
+                >
+                  {t}
+                  <X />
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
-      {raw ? (
-        <textarea
-          aria-label="Markdown source"
-          rows={18}
-          value={source}
-          onChange={(e) => setSource(e.target.value)}
-        />
-      ) : (
-        <EditorContent editor={editor} />
-      )}
       {error && <span role="alert">{error}</span>}
-      <div className="format">
-        <Button
+      <div className="actions write-end">
+        <p role="status">
+          {pending ? "Saving…" : notice || "Text auto-saves in this tab"}
+        </p>
+        {intent !== "draft" && (
+          <button type="submit" disabled={pending || !editor} value="draft">
+            Save draft
+          </button>
+        )}
+        <button
           type="submit"
-          value="draft"
-          variant="secondary"
           disabled={pending || !editor}
+          className="primary"
+          value={intent}
         >
-          {item?.published ? "Unpublish to draft" : "Save draft"}
-        </Button>
-        <Button type="submit" value="publish" disabled={pending || !editor}>
-          {item?.published ? "Update article" : "Publish"}
-        </Button>
+          <Send />
+          {intent === "draft"
+            ? "Save draft"
+            : intent === "schedule"
+              ? "Schedule"
+              : item?.published && !item.scheduled
+                ? "Update article"
+                : "Publish"}
+        </button>
       </div>
     </form>
   );
