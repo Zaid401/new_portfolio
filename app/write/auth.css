@@ -403,6 +403,16 @@
   height: 20px;
 }
 
+/* BoardUI Select inside the form: match the text inputs beside it. */
+.auth-form .pick > button {
+  font-size: 15px;
+  font-weight: 400;
+  box-shadow: none;
+}
+.auth-form .pick [data-placeholder] {
+  color: var(--color-text-tertiary);
+}
+
 /* BoardUI brightens placeholders to primary text on focus; keep them dim so
    an empty focused field never looks filled in. */
 .auth-form :is(input, textarea):not([aria-invalid="true"])::placeholder {

@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  RiArrowDownSLine,
   RiEyeLine,
   RiEyeOffLine,
   RiLoginBoxLine,
@@ -23,6 +22,7 @@ import { Label } from "@/components/base/input/label";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
 import { SpinnerGlyph } from "@/components/base/spinner/spinner";
 import Toast from "@/components/Toast";
+import OptionSelect from "@/components/OptionSelect";
 import { cx } from "@/utils/cx";
 
 type Action = (previous: string, data: FormData) => Promise<string>;
@@ -158,6 +158,7 @@ export function SignupForm({
 }) {
   const { error, pending, onSubmit } = useSubmit(action);
   const [bio, setBio] = useState("");
+  const [niche, setNiche] = useState("");
   return (
     <form className="auth-form" onSubmit={onSubmit}>
       <div className="auth-pair">
@@ -193,25 +194,28 @@ export function SignupForm({
           fieldClassName={outline}
           isRequired
         />
-        <Field id="niche" label="Primary niche or expertise" required>
-          <div className={cx(shell, "auth-control")}>
-            <select
-              id="niche"
-              name="niche"
-              required
-              defaultValue=""
-              className={cx(inputElementClassName, "ps-1")}
-            >
-              <option value="" disabled>
-                Select your primary niche
-              </option>
-              {niches.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-            <RiArrowDownSLine aria-hidden />
-          </div>
-        </Field>
+        <div className="auth-field">
+          <OptionSelect
+            label="Primary niche or expertise"
+            name="niche"
+            placeholder="Select your primary niche"
+            options={[...niches, "Other"]}
+            onChange={setNiche}
+            isRequired
+            triggerClassName="auth-control"
+          />
+          {niche === "Other" && (
+            <Input
+              aria-label="Your niche"
+              name="customNiche"
+              placeholder="Type your niche, e.g. Health & fitness"
+              maxLength={40}
+              fieldClassName={outline}
+              isRequired
+              autoFocus
+            />
+          )}
+        </div>
       </div>
       <div className="auth-pair">
         <Password

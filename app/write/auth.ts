@@ -16,7 +16,7 @@ import {
 import { niches } from "./niches";
 
 export async function signUp(_: string, data: FormData) {
-  const [name, username, email, password, confirm, niche, website, bio] = [
+  const [name, username, email, password, confirm, picked, website, bio] = [
     "name",
     "username",
     "email",
@@ -34,7 +34,16 @@ export async function signUp(_: string, data: FormData) {
   if (password.length < 10 || password.length > 200)
     return "Use a password of at least 10 characters.";
   if (password !== confirm) return "The two passwords don’t match.";
-  if (!(niches as readonly string[]).includes(niche))
+  // "Other" lets a writer name a niche that isn't in the list.
+  const niche =
+    picked === "Other"
+      ? String(data.get("customNiche") || "")
+          .trim()
+          .replace(/\s+/g, " ")
+      : picked;
+  if (picked === "Other" && (niche.length < 2 || niche.length > 40))
+    return "Describe your niche in 2–40 characters.";
+  if (picked !== "Other" && !(niches as readonly string[]).includes(niche))
     return "Choose your primary niche.";
   if (website && (website.length > 200 || !/^https?:\/\/\S+$/i.test(website)))
     return "Links must start with http:// or https://.";

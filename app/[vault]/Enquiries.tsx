@@ -1,4 +1,5 @@
 import { database } from "@/lib/db";
+import OptionSelect from "@/components/OptionSelect";
 import { Search, Mail, CalendarDays, Layers, Clock } from "lucide-react";
 import { Metrics } from "./Metrics";
 import Inbox, { type Lead } from "./Inbox";
@@ -108,27 +109,33 @@ export default async function Enquiries({
             ["priority", "All priorities", priorities],
           ] as const
         ).map(([key, label, options]) => (
-          <select
+          <OptionSelect
             key={key}
             name={key}
-            aria-label={key}
-            defaultValue={query[key]}
-          >
-            <option value="">{label}</option>
-            {options.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
+            aria-label={label}
+            defaultValue={query[key] ?? ""}
+            options={[["", label], ...options]}
+          />
         ))}
-        <select name="sort" aria-label="Order" defaultValue={query.sort}>
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
-        <select name="days" aria-label="Period" defaultValue={query.days}>
-          <option value="">All time</option>
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-        </select>
+        <OptionSelect
+          name="sort"
+          aria-label="Order"
+          defaultValue={query.sort ?? "newest"}
+          options={[
+            ["newest", "Newest first"],
+            ["oldest", "Oldest first"],
+          ]}
+        />
+        <OptionSelect
+          name="days"
+          aria-label="Period"
+          defaultValue={query.days ?? ""}
+          options={[
+            ["", "All time"],
+            ["7", "Last 7 days"],
+            ["30", "Last 30 days"],
+          ]}
+        />
         <button>Apply</button>
         <a href="?tab=enquiries">Reset</a>
       </form>

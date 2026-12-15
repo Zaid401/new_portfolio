@@ -190,9 +190,15 @@
   padding: 0;
   border: 0;
 }
-.desk .controls select {
+.desk .controls select,
+.desk .controls .pick {
   flex: 1 1 120px;
   width: 130px;
+}
+/* BoardUI Select triggers wear the same pill as the old native selects. */
+.desk .pick > button {
+  justify-content: space-between;
+  width: 100%;
 }
 .desk select {
   cursor: pointer;

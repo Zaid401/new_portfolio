@@ -1,5 +1,6 @@
 "use client";
 import { exportCsv } from "./exportCsv";
+import OptionSelect from "@/components/OptionSelect";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import VerifiedSeal from "@/components/VerifiedSeal";
@@ -214,25 +215,47 @@ export default function Library({
             }}
           />
         </label>
-        <select aria-label="Status" onChange={(e) => filter(e.target.value)}>
-          <option value="">All statuses</option>
-          <option>Published</option>
-          <option>Scheduled</option>
-          <option>Draft</option>
-        </select>
+        <OptionSelect
+          aria-label="Status"
+          defaultValue=""
+          options={[
+            ["", "All statuses"],
+            "Published",
+            "Scheduled",
+            "Draft",
+          ]}
+          onChange={(v) => {
+            go(0);
+            filter(v);
+          }}
+        />
         {!writer && (
-          <select aria-label="Author" onChange={(e) => choose(e.target.value)}>
-            <option value="">All authors</option>
-            {Array.from(new Set(items.map((r) => r.author))).map((a) => (
-              <option key={a}>{a}</option>
-            ))}
-          </select>
+          <OptionSelect
+            aria-label="Author"
+            defaultValue=""
+            options={[
+              ["", "All authors"],
+              ...Array.from(new Set(items.map((r) => r.author))),
+            ]}
+            onChange={(v) => {
+              go(0);
+              choose(v);
+            }}
+          />
         )}
-        <select aria-label="Sort" onChange={(e) => sort(e.target.value)}>
-          <option value="updated">Recently updated</option>
-          <option value="views">Most viewed</option>
-          <option value="likes">Most liked</option>
-        </select>
+        <OptionSelect
+          aria-label="Sort"
+          defaultValue="updated"
+          options={[
+            ["updated", "Recently updated"],
+            ["views", "Most viewed"],
+            ["likes", "Most liked"],
+          ]}
+          onChange={(v) => {
+            go(0);
+            sort(v);
+          }}
+        />
         <button onClick={download} disabled={!rows.length}>
           <Download />
           Export

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import OptionSelect from "@/components/OptionSelect";
 import {
   Mail,
   Phone,
@@ -181,20 +182,20 @@ export default function Inbox({
         </div>
         <p>Received {date.format(lead.created)} IST</p>
         <div className="actions">
-          <select aria-label="Status" name="status" defaultValue={lead.status}>
-            {statuses.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <select
+          <OptionSelect
+            aria-label="Status"
+            name="status"
+            defaultValue={lead.status}
+            options={statuses}
+            onChange={() => set("Unsaved changes")}
+          />
+          <OptionSelect
             aria-label="Priority"
             name="priority"
             defaultValue={lead.priority}
-          >
-            {priorities.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+            options={priorities}
+            onChange={() => set("Unsaved changes")}
+          />
         </div>
         {lead.email && (
           <a href={"mailto:" + lead.email}>
