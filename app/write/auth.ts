@@ -74,9 +74,9 @@ export async function signUp(_: string, data: FormData) {
     );
   } catch (error) {
     const text = String(error);
-    if (text.includes("profiles.username"))
+    if (/profiles[._]username/.test(text))
       return "That username is taken. Try another.";
-    if (text.includes("accounts.email"))
+    if (/accounts[._]email/.test(text))
       return "An account with this email already exists. Sign in instead.";
     throw error;
   }

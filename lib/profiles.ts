@@ -17,7 +17,7 @@ export type Profile = {
 export async function profile(pid: string) {
   const db = await database();
   const { rows } = await db.execute({
-    sql: "SELECT pid,role,name,username,bio,followers,website,location,niche,verified,coalesce(edited,0) edited,avatar IS NOT NULL hasAvatar FROM profiles WHERE pid=?",
+    sql: "SELECT pid,role,name,username::text username,bio,followers,website,location,niche,verified,coalesce(edited,0) edited,(avatar IS NOT NULL)::int \"hasAvatar\" FROM profiles WHERE pid=?",
     args: [pid],
   });
   // Spread to a plain object so it can cross into client components.

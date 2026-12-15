@@ -13,7 +13,7 @@ export default async function Enquiries({
   const db = await database();
   const from = " FROM enquiries e LEFT JOIN lead_details d ON e.id=d.id";
   const status =
-    "coalesce(d.status,CASE WHEN handled THEN 'Handled' ELSE 'New' END)";
+    "coalesce(d.status,CASE WHEN handled<>0 THEN 'Handled' ELSE 'New' END)";
   const priority = "coalesce(d.priority,'Medium')";
   const start =
     Math.floor((Date.now() + 19800000) / 86400000) * 86400000 - 19800000;
@@ -21,7 +21,7 @@ export default async function Enquiries({
     .trim()
     .slice(0, 100);
   const filters = [
-    "instr(lower(name||' '||subject||' '||phone||' '||email||' '||company||' '||message),lower(?))>0",
+    "strpos(lower(concat_ws(' ',name,subject,phone,email,company,message)),lower(?::text))>0",
   ];
   const args: (string | number)[] = [search];
   for (const [field, value] of [

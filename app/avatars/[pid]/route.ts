@@ -11,8 +11,8 @@ export async function GET(
     args: [pid],
   });
   const data = rows[0]?.avatar;
-  return data instanceof ArrayBuffer
-    ? new Response(data, {
+  return data instanceof Uint8Array
+    ? new Response(new Uint8Array(data), {
         headers: { "Content-Type": "image/webp", "Cache-Control": "no-cache" },
       })
     : new Response(null, { status: 404 });

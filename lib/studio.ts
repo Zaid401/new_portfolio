@@ -19,8 +19,8 @@ export type Actor = {
 export const confirmFirst = "Confirm your email address before publishing.";
 
 // SQL fragment: true when the actor may touch the post row in scope.
-const mine = "(? OR owner=?)";
-const scope = (a: Actor) => [Number(a.admin), a.pid];
+const mine = "(?::boolean OR owner=?)";
+const scope = (a: Actor) => [a.admin, a.pid];
 
 async function image(file: FormDataEntryValue | null, w: number, h: number) {
   if (!(file instanceof File) || !file.size) return null;
@@ -86,7 +86,7 @@ export async function savePost(actor: Actor, id: string, form: FormData) {
     ? {
         // SET expressions read the old row, so an already-live post keeps its original publisher.
         sql:
-          "UPDATE posts SET title=?,author=?,summary=?,body=?,updated=?,published=CASE WHEN ?='publish' AND published<=? THEN published ELSE ? END,publisher=CASE WHEN ? IS NULL THEN NULL WHEN ?='publish' AND published<=? THEN coalesce(publisher,?) ELSE ? END,banner=CASE WHEN ? THEN NULL ELSE coalesce(?,banner) END WHERE id=? AND " +
+          "UPDATE posts SET title=?,author=?,summary=?,body=?,updated=?,published=CASE WHEN ?::text='publish' AND published<=? THEN published ELSE ?::bigint END,publisher=CASE WHEN ?::bigint IS NULL THEN NULL WHEN ?::text='publish' AND published<=? THEN coalesce(publisher,?) ELSE ?::text END,banner=CASE WHEN ?::boolean THEN NULL ELSE coalesce(?::bytea,banner) END WHERE id=? AND " +
           mine,
         args: [
           ...fields,
@@ -99,7 +99,7 @@ export async function savePost(actor: Actor, id: string, form: FormData) {
           now,
           actor.pid,
           actor.pid,
-          Number(!banner && form.has("remove")),
+          !banner && form.has("remove"),
           banner,
           key,
           ...scope(actor),
@@ -123,8 +123,9 @@ export async function savePost(actor: Actor, id: string, form: FormData) {
         write,
         {
           sql:
-            "INSERT OR REPLACE INTO post_meta(post_id,category,tags,metaTitle,metaDescription) SELECT id,?,?,?,? FROM posts WHERE id=? AND " +
-            mine,
+            "INSERT INTO post_meta(post_id,category,tags,\"metaTitle\",\"metaDescription\") SELECT id,?::text,?::text,?::text,?::text FROM posts WHERE id=? AND " +
+            mine +
+            ' ON CONFLICT(post_id) DO UPDATE SET category=excluded.category,tags=excluded.tags,"metaTitle"=excluded."metaTitle","metaDescription"=excluded."metaDescription"',
           args: [...metadata, key, ...scope(actor)],
         },
       ],
@@ -132,7 +133,7 @@ export async function savePost(actor: Actor, id: string, form: FormData) {
     );
     if (!result.rowsAffected) return "This article no longer exists.";
   } catch (error) {
-    if (String(error).includes("UNIQUE constraint"))
+    if (/unique constraint/i.test(String(error)))
       return "This URL is already in use. Please choose another slug.";
     throw error;
   }
@@ -146,13 +147,13 @@ export async function togglePost(actor: Actor, id: string) {
   await db.execute({
     // Unconfirmed writers may still unpublish, but not publish.
     sql:
-      "UPDATE posts SET published=CASE WHEN published IS NULL THEN ? END,publisher=CASE WHEN published IS NULL THEN ? END WHERE id=? AND (published IS NOT NULL OR ?) AND " +
+      "UPDATE posts SET published=CASE WHEN published IS NULL THEN ?::bigint END,publisher=CASE WHEN published IS NULL THEN ?::text END WHERE id=? AND (published IS NOT NULL OR ?::boolean) AND " +
       mine,
     args: [
       Math.floor(Date.now() / 1000) * 1000,
       actor.pid,
       id,
-      Number(actor.admin || !!actor.confirmed),
+      actor.admin || !!actor.confirmed,
       ...scope(actor),
     ],
   });
@@ -185,12 +186,12 @@ export async function duplicatePost(actor: Actor, id: string) {
     [
       {
         sql:
-          "INSERT INTO posts(id,title,author,summary,body,banner,updated,owner) SELECT ?,substr('Copy of '||title,1,160),author,summary,body,banner,?,? FROM posts WHERE id=? AND " +
+          "INSERT INTO posts(id,title,author,summary,body,banner,updated,owner) SELECT ?::text,substr('Copy of '||title,1,160),author,summary,body,banner,?::bigint,?::text FROM posts WHERE id=? AND " +
           mine,
         args: [key, Date.now(), actor.pid, id, ...scope(actor)],
       },
       {
-        sql: "INSERT INTO post_meta SELECT ?,category,tags,metaTitle,metaDescription FROM post_meta WHERE post_id=? AND EXISTS(SELECT 1 FROM posts WHERE id=?)",
+        sql: 'INSERT INTO post_meta SELECT ?::text,category,tags,"metaTitle","metaDescription" FROM post_meta WHERE post_id=? AND EXISTS(SELECT 1 FROM posts WHERE id=?)',
         args: [key, id, key],
       },
     ],
@@ -207,8 +208,8 @@ export async function ownCover(actor: Actor, id: string) {
     args: [id, ...scope(actor)],
   });
   const data = rows[0]?.banner;
-  return data instanceof ArrayBuffer
-    ? new Response(data, {
+  return data instanceof Uint8Array
+    ? new Response(new Uint8Array(data), {
         headers: {
           "Content-Type": "image/webp",
           "Cache-Control": "private, no-cache",
@@ -250,7 +251,7 @@ export async function updateProfile(actor: Actor, form: FormData) {
       [
         {
           // Only the admin sets the verified badge; writers can't verify themselves.
-          sql: "UPDATE profiles SET name=?,username=?,bio=?,followers=?,website=?,location=?,niche=?,verified=CASE WHEN ? THEN ? ELSE verified END,avatar=CASE WHEN ? THEN NULL ELSE coalesce(?,avatar) END,edited=? WHERE pid=?",
+          sql: "UPDATE profiles SET name=?,username=?,bio=?,followers=?,website=?,location=?,niche=?,verified=CASE WHEN ?::boolean THEN ?::int ELSE verified END,avatar=CASE WHEN ?::boolean THEN NULL ELSE coalesce(?::bytea,avatar) END,edited=? WHERE pid=?",
           args: [
             name,
             username.toLowerCase(),
@@ -259,9 +260,9 @@ export async function updateProfile(actor: Actor, form: FormData) {
             website || null,
             location || null,
             niche || null,
-            Number(actor.admin),
+            actor.admin,
             Number(form.has("verified")),
-            Number(!avatar && form.has("removeAvatar")),
+            !avatar && form.has("removeAvatar"),
             avatar,
             Date.now(),
             actor.pid,
@@ -269,14 +270,14 @@ export async function updateProfile(actor: Actor, form: FormData) {
         },
         // Writers' bylines follow their display name.
         {
-          sql: "UPDATE posts SET author=? WHERE owner=? AND ?<>'admin'",
+          sql: "UPDATE posts SET author=? WHERE owner=? AND ?::text<>'admin'",
           args: [name, actor.pid, actor.pid],
         },
       ],
       "write",
     );
   } catch (error) {
-    if (String(error).includes("UNIQUE constraint"))
+    if (/unique constraint/i.test(String(error)))
       return "That username is taken. Try another.";
     throw error;
   }

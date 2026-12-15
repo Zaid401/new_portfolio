@@ -1,5 +1,5 @@
 import "server-only";
-import { database } from "./db";
+import { database, NOW_MS } from "./db";
 export type Post = {
   category: string | null;
   tags: string | null;
@@ -26,7 +26,7 @@ export type Post = {
   publisherEdited: number;
 };
 const fields =
-  "category,tags,metaTitle,metaDescription,coalesce(published > CAST(strftime('%s','now') AS INTEGER)*1000,0) scheduled,id,title,author,summary,updated,published,banner IS NOT NULL cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes,publisher,name publisherName,username publisherUsername,role publisherRole,coalesce(verified,0) publisherVerified,avatar IS NOT NULL publisherAvatar,coalesce(edited,0) publisherEdited";
+  "category,tags,\"metaTitle\",\"metaDescription\",coalesce((published > "+NOW_MS+")::int,0) scheduled,id,title,author,summary,updated,published,(banner IS NOT NULL)::int cover,(SELECT count(*) FROM readers WHERE post=id) views,(SELECT count(*) FROM readers WHERE post=id AND liked=1) likes,publisher,name \"publisherName\",username::text \"publisherUsername\",role \"publisherRole\",coalesce(verified,0) \"publisherVerified\",(avatar IS NOT NULL)::int \"publisherAvatar\",coalesce(edited,0) \"publisherEdited\"";
 const tables =
   " FROM posts LEFT JOIN post_meta ON post_id=id LEFT JOIN profiles ON pid=publisher ";
 /** Public posts by default; `admin` includes drafts, `owner` limits to one writer's posts. */
@@ -36,11 +36,11 @@ export async function posts(admin = false, owner?: string) {
     sql:
       "SELECT " +
       fields +
-      ",max(1,cast(length(body)/1100 as integer)+1) minutes" +
+      ",greatest(1,length(body)/1100+1) minutes" +
       tables +
       (admin
         ? (owner ? "WHERE owner=? " : "") + "ORDER BY updated DESC"
-        : "WHERE published <= CAST(strftime('%s','now') AS INTEGER)*1000 ORDER BY published DESC"),
+        : "WHERE published <= " + NOW_MS + " ORDER BY published DESC"),
     args: admin && owner ? [owner] : [],
   });
   // Drop libSQL's non-enumerable column indexes and length before React serialization.
@@ -60,7 +60,7 @@ export async function post(id: string, admin = false, owner?: string) {
         ? owner
           ? " AND owner=?"
           : ""
-        : " AND published <= CAST(strftime('%s','now') AS INTEGER)*1000"),
+        : " AND published <= " + NOW_MS),
     args: admin && owner ? [id, owner] : [id],
   });
   const row = r.rows[0] as unknown as Post | undefined;

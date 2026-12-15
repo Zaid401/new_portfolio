@@ -10,7 +10,7 @@ export async function setVerified(slug: string, pid: string, on: boolean) {
   const db = await database();
   await db.execute({
     // Only writers with a confirmed email can be verified.
-    sql: "UPDATE profiles SET verified=? WHERE pid=? AND role='writer' AND (?=0 OR EXISTS(SELECT 1 FROM accounts WHERE accounts.pid=profiles.pid AND confirmed IS NOT NULL))",
+    sql: "UPDATE profiles SET verified=? WHERE pid=? AND role='writer' AND (?::int=0 OR EXISTS(SELECT 1 FROM accounts WHERE accounts.pid=profiles.pid AND confirmed IS NOT NULL))",
     args: [Number(on), pid, Number(on)],
   });
   revalidatePath("/" + slug);

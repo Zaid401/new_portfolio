@@ -106,7 +106,7 @@ export async function updateLead(slug: string, id: number, data: FormData) {
         args: [Number(["Handled", "Archived"].includes(status)), id],
       },
       {
-        sql: "INSERT OR REPLACE INTO lead_details(id,status,priority,notes,reminder) SELECT id,?,?,?,? FROM enquiries WHERE id=?",
+        sql: "INSERT INTO lead_details(id,status,priority,notes,reminder) SELECT id,?::text,?::text,?::text,?::text FROM enquiries WHERE id=? ON CONFLICT(id) DO UPDATE SET status=excluded.status,priority=excluded.priority,notes=excluded.notes,reminder=excluded.reminder",
         args: [status, priority, notes, reminder, id],
       },
     ],

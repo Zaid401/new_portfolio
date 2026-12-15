@@ -1,6 +1,6 @@
 import { BadgeCheck, BadgeX, UsersRound, ArrowUpRight } from "lucide-react";
 import VerifiedSeal from "@/components/VerifiedSeal";
-import { database } from "@/lib/db";
+import { database, NOW_MS } from "@/lib/db";
 import { avatarUrl } from "@/lib/profiles";
 import { setVerified } from "./verification";
 import { date } from "./Metrics";
@@ -22,7 +22,9 @@ type Row = {
 export default async function Writers({ slug }: { slug: string }) {
   const db = await database();
   const { rows } = await db.execute(
-    "SELECT p.pid,name,username,verified,avatar IS NOT NULL hasAvatar,coalesce(edited,0) edited,email,confirmed,created,(SELECT count(*) FROM posts WHERE owner=p.pid) posts,(SELECT count(*) FROM posts WHERE owner=p.pid AND published<=CAST(strftime('%s','now') AS INTEGER)*1000) live FROM profiles p JOIN accounts a ON a.pid=p.pid WHERE role='writer' ORDER BY created DESC",
+    "SELECT p.pid,name,username::text username,verified,(avatar IS NOT NULL)::int \"hasAvatar\",coalesce(edited,0) edited,email::text email,confirmed,created,(SELECT count(*) FROM posts WHERE owner=p.pid) posts,(SELECT count(*) FROM posts WHERE owner=p.pid AND published<=" +
+      NOW_MS +
+      ") live FROM profiles p JOIN accounts a ON a.pid=p.pid WHERE role='writer' ORDER BY created DESC",
   );
   const writers = rows as unknown as Row[];
   return (

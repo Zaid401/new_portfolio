@@ -188,14 +188,14 @@ async function Dashboard({
       }),
       db.execute({
         sql:
-          "SELECT date(created/1000,'unixepoch','+330 minutes') AS day,count(distinct visitor) AS visitors,count(*) AS views" +
+          "SELECT to_char(to_timestamp(created/1000.0) AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD') AS day,count(distinct visitor) AS visitors,count(*) AS views" +
           filter +
           " GROUP BY day",
         args,
       }),
       ranking("page"),
       ranking("source"),
-      ranking("page || char(31) || label || char(31) || source", true),
+      ranking("page || chr(31) || label || chr(31) || source", true),
       db.execute({
         sql: "SELECT label,page,avg(value) AS mean,count(*) AS n FROM events WHERE kind='speed' AND created>=? GROUP BY label,page",
         args: [start],

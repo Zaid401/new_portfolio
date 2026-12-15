@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     const utm = new URLSearchParams(r.queryParams).get("utm_source");
     if (utm && /^[\w.-]{1,80}$/.test(utm)) source = utm;
     queries.push({
-      sql: "INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?,?,?,?)",
+      sql: "INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
       args: [
         digest(JSON.stringify(r)),
         time,
