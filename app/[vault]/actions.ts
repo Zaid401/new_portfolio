@@ -24,9 +24,11 @@ export async function signedIn(slug: string) {
 export async function authenticated(slug: string) {
   return !!(await signedIn(slug));
 }
-export async function login(slug: string, data: FormData) {
+/** Returns an error message, or redirects into the desk on success. */
+export async function login(slug: string, _: string, data: FormData) {
   check(slug);
-  if (!(await allowed("login", 8))) redirect("/" + slug + "?error=limit");
+  if (!(await allowed("login", 8)))
+    return "Too many attempts. Try again in ten minutes.";
   const [salt, hex] = process.env.ADMIN_HASH!.split(":");
   const password = String(data.get("password") ?? "");
   const key = await new Promise<Buffer>((resolve, reject) =>
@@ -42,7 +44,7 @@ export async function login(slug: string, data: FormData) {
     !timingSafeEqual(key, Buffer.from(hex, "hex")) ||
     String(data.get("email")).trim().toLowerCase() !== process.env.ADMIN_EMAIL
   )
-    redirect("/" + slug + "?error=invalid");
+    return "Invalid email or password.";
   const token = randomBytes(32).toString("hex");
   const db = await database();
   await db.batch(

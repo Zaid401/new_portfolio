@@ -21,6 +21,8 @@ import {
 } from "@/components/base/input/input";
 import { Label } from "@/components/base/input/label";
 import { Button, ButtonLink } from "@/components/base/buttons/button";
+import { SpinnerGlyph } from "@/components/base/spinner/spinner";
+import Toast from "@/components/Toast";
 import { cx } from "@/utils/cx";
 
 type Action = (previous: string, data: FormData) => Promise<string>;
@@ -41,12 +43,26 @@ const shell = cx(
 // Submit manually so typed values survive a validation error.
 function useSubmit(action: Action) {
   const [error, submit, pending] = useActionState(action, "");
+  // Counts submissions so a repeated identical error shows its toast again.
+  const [attempt, setAttempt] = useState(0);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    setAttempt((n) => n + 1);
     startTransition(() => submit(data));
   };
-  return { error, pending, onSubmit };
+  return { error, pending, attempt, onSubmit };
+}
+
+/** Leading icon for a pending primary button: the spinner in button text colour. */
+function Busy({ className }: { className?: string }) {
+  return (
+    <SpinnerGlyph
+      size="sm"
+      track={false}
+      className={cx(className, "text-current")}
+    />
+  );
 }
 
 function Password({
@@ -254,7 +270,7 @@ export function SignupForm({
       <Button
         type="submit"
         disabled={pending}
-        leadingIcon={RiUserAddLine}
+        leadingIcon={pending ? Busy : RiUserAddLine}
         className="h-12 rounded-xl"
       >
         {pending ? "Creating account…" : "Create writer account"}
@@ -268,7 +284,7 @@ export function SignupForm({
 }
 
 export function SigninForm({ action }: { action: Action }) {
-  const { error, pending, onSubmit } = useSubmit(action);
+  const { error, pending, attempt, onSubmit } = useSubmit(action);
   return (
     <form className="auth-form" onSubmit={onSubmit}>
       <Input
@@ -295,11 +311,12 @@ export function SigninForm({ action }: { action: Action }) {
           Forgot password?
         </a>
       </div>
-      {error && <Alert message={error} />}
+      {error && !pending && <Alert message={error} />}
+      {error && !pending && <Toast key={attempt} message={error} error />}
       <Button
         type="submit"
         disabled={pending}
-        leadingIcon={RiLoginBoxLine}
+        leadingIcon={pending ? Busy : RiLoginBoxLine}
         className="h-12 rounded-xl"
       >
         {pending ? "Signing in…" : "Sign in as writer"}
@@ -315,6 +332,51 @@ export function SigninForm({ action }: { action: Action }) {
       </ButtonLink>
       <Note>
         Secure sign-in. Your password is hashed and never stored in plain text.
+      </Note>
+    </form>
+  );
+}
+
+/** Owner sign-in for the private desk: same look as the writer form. */
+export function AdminSigninForm({ action }: { action: Action }) {
+  const { error, pending, attempt, onSubmit } = useSubmit(action);
+  return (
+    <form className="auth-form" onSubmit={onSubmit} aria-busy={pending}>
+      <div className="grid gap-2">
+        <h2 className="text-title-2-bold">Sign in to your desk</h2>
+        <p className="text-body-regular text-text-secondary">
+          Enter the owner credentials to open the dashboard.
+        </p>
+      </div>
+      <Input
+        label="Email address"
+        name="email"
+        type="email"
+        placeholder="you@example.com"
+        autoComplete="username"
+        inputDir="ltr"
+        fieldClassName={outline}
+        isRequired
+      />
+      <Password
+        label="Password"
+        name="password"
+        placeholder="Enter your password"
+        autoComplete="current-password"
+      />
+      {error && !pending && <Alert message={error} />}
+      {error && !pending && <Toast key={attempt} message={error} error />}
+      <Button
+        type="submit"
+        disabled={pending}
+        leadingIcon={pending ? Busy : RiLoginBoxLine}
+        className="h-12 rounded-xl"
+      >
+        {pending ? "Signing in…" : "Sign in"}
+      </Button>
+      <Note>
+        Private area. Sessions last eight hours and repeated failed attempts are
+        locked out for ten minutes.
       </Note>
     </form>
   );

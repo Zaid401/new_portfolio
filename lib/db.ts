@@ -58,6 +58,50 @@ ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tokens ENABLE ROW LEVEL SECURITY;
 `;
 
+/** Every table the schema creates; when all exist with RLS, setup is skipped. */
+const tables = [...schema.matchAll(/^ALTER TABLE (\w+) ENABLE/gm)].map(
+  (m) => m[1],
+);
+
+// A query that never answers (a connection the pooler dropped without telling
+// us) would otherwise hang every later request until the server restarts. Give
+// up after this long, throw the pool away and reconnect on the next request.
+const STALL_MS = 20000;
+let active: postgres.Sql | undefined;
+
+function settle<T>(sql: postgres.Sql, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const stalled = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      if (active === sql) {
+        active = undefined;
+        ready = undefined;
+      }
+      sql.end({ timeout: 0 }).catch(() => {});
+      reject(Error("The database did not respond in time. Try again."));
+    }, STALL_MS);
+  });
+  return Promise.race([work, stalled]).finally(() => clearTimeout(timer));
+}
+
+// Supabase's transaction pooler (6543) never answers a query that postgres.js
+// queues on a connection that is still busy, so that request hangs forever.
+// Never run more queries at once than the pool has connections.
+const POOL = process.env.VERCEL ? 1 : 5;
+let free = POOL;
+const waiting: (() => void)[] = [];
+async function slot<T>(work: () => Promise<T>): Promise<T> {
+  if (free > 0) free--;
+  else await new Promise<void>((resolve) => waiting.push(resolve));
+  try {
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else free++;
+  }
+}
+
 async function connect() {
   const url = process.env.DATABASE_URL;
   if (!url) throw Error("Set DATABASE_URL to the Supabase connection string");
@@ -65,7 +109,7 @@ async function connect() {
     ssl: "require",
     // Works with Supabase's session (5432) and transaction (6543) poolers.
     prepare: false,
-    max: process.env.VERCEL ? 1 : 5,
+    max: POOL,
     idle_timeout: 20,
     connect_timeout: 15,
     onnotice: () => {},
@@ -79,7 +123,20 @@ async function connect() {
       },
     },
   });
-  await sql.unsafe(schema);
+  active = sql;
+  // The DDL takes exclusive table locks (ALTER TABLE … ENABLE RLS) even when
+  // nothing changes, so concurrent cold starts queue behind each other and hit
+  // the statement timeout. Skip it once every table exists with RLS on.
+  const [{ n }] = await slot(() =>
+    settle(
+      sql,
+      sql.unsafe(
+      `SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace ns ON ns.oid=c.relnamespace
+     WHERE ns.nspname='public' AND c.relkind='r' AND c.relrowsecurity AND c.relname IN (${tables.map((t) => `'${t}'`).join(",")})`,
+      ),
+    ),
+  );
+  if (n < tables.length) await slot(() => settle(sql, sql.unsafe(schema)));
 
   const run = async (q: typeof sql, s: Statement): Promise<Result> => {
     const { sql: text, args = [] } = typeof s === "string" ? { sql: s } : s;
@@ -90,14 +147,20 @@ async function connect() {
     return { rows: res as unknown as Row[], rowsAffected: res.count ?? 0 };
   };
   return {
-    execute: (s: Statement) => run(sql, s),
+    execute: (s: Statement) => slot(() => settle(sql, run(sql, s))),
     /** Runs the statements in one transaction, like libSQL's batch(). */
     batch: (list: Statement[], _mode?: "write" | "read") =>
-      sql.begin(async (tx) => {
-        const out: Result[] = [];
-        for (const s of list) out.push(await run(tx as unknown as typeof sql, s));
-        return out;
-      }) as Promise<Result[]>,
+      slot(() =>
+        settle(
+          sql,
+          sql.begin(async (tx) => {
+            const out: Result[] = [];
+            for (const s of list)
+              out.push(await run(tx as unknown as typeof sql, s));
+            return out;
+          }) as Promise<Result[]>,
+        ),
+      ),
   };
 }
 

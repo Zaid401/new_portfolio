@@ -1,9 +1,16 @@
 import BlogDesk from "./BlogDesk";
 import "@fontsource-variable/inter";
-import { Button } from "@/components/base/buttons/button";
-
-import { Input } from "@/components/base/input/input";
-
+import {
+  RiBarChartLine,
+  RiInboxLine,
+  RiLockLine,
+  RiQuillPenLine,
+  RiShieldCheckLine,
+  RiShieldKeyholeLine,
+  RiTimeLine,
+} from "@remixicon/react";
+import AuthShell, { AuthIntro } from "@/app/write/AuthShell";
+import { AdminSigninForm } from "@/app/write/AuthForm";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { database } from "@/lib/db";
 import { signedIn, login, logout } from "./actions";
@@ -434,35 +441,36 @@ export default async function Page({
           )}
         </DashboardShell>
       ) : (
-        <main className="desk dark login">
-          <div className="mx-auto max-w-sm pt-24">
-            <form className={panel} action={login.bind(null, vault)}>
-              <div className="text-title-2-medium">Portfolio sign in</div>
-              <Input
-                label="Email"
-                name="email"
-                type="email"
-                autoComplete="username"
-                isRequired
-              />
-              <Input
-                label="Password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                isRequired
-              />
-              {q.error && (
-                <p role="alert">
-                  {q.error === "limit"
-                    ? "Try again in ten minutes."
-                    : "Invalid email or password."}
-                </p>
-              )}
-              <Button type="submit">Sign in</Button>
-            </form>
-          </div>
-        </main>
+        <AuthShell>
+          <AuthIntro
+            Icon={RiShieldKeyholeLine}
+            title="Welcome back"
+            text="Sign in to your private desk to review traffic, enquiries, writers and articles."
+            features={[
+              [
+                RiBarChartLine,
+                "Watch your traffic",
+                "Visitors, page views, sources and button clicks at a glance.",
+              ],
+              [
+                RiInboxLine,
+                "Handle enquiries",
+                "Triage new leads, add notes and set follow-up reminders.",
+              ],
+              [
+                RiQuillPenLine,
+                "Run the blog",
+                "Publish your own articles and manage the writers who join.",
+              ],
+            ]}
+            stats={[
+              [RiLockLine, "Private", "Owner only"],
+              [RiTimeLine, "8 hours", "Per session"],
+              [RiShieldCheckLine, "Limited", "Sign-in attempts"],
+            ]}
+          />
+          <AdminSigninForm action={login.bind(null, vault)} />
+        </AuthShell>
       )}
     </DirectionProvider>
   );
