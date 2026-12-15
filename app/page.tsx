@@ -21,10 +21,20 @@ import { Motion, Clock } from "../components/Motion";
 import Expertise from "../components/Expertise";
 import Work from "../components/Work";
 import Aurora from "../components/Aurora";
+import claude from "../public/claude-ai-logo.png";
+import localFont from "next/font/local";
+
+// Only the hero's "Hello, I'm" uses Caveat, so it is preloaded on this page alone.
+const caveat = localFont({
+  src: "../node_modules/@fontsource/caveat/files/caveat-latin-500-normal.woff2",
+  weight: "500",
+  variable: "--font-caveat",
+  fallback: ["cursive"],
+});
 
 function Hero() {
   return (
-    <section id="home" className="hero">
+    <section id="home" className={"hero " + caveat.variable}>
       <Aurora />
       <header>
         <Brand />
@@ -38,6 +48,7 @@ function Hero() {
           src={portrait}
           alt={profile.name}
           preload
+          fetchPriority="high"
           sizes="(max-width: 700px) 86vw, 48vw"
           quality={90}
         />
@@ -64,17 +75,10 @@ function Hero() {
         </h1>
       </div>
       <div className="role">
-        <svg className="star" viewBox="0 0 50 50" aria-hidden>
-          {Array.from({ length: 6 }, (_, i) => (
-            <path
-              key={i}
-              transform={"rotate(" + i * 30 + " 25 25)"}
-              d="M25 1V49"
-              stroke="currentColor"
-              strokeWidth="5"
-            />
-          ))}
-        </svg>
+        <div className="marks" aria-hidden>
+          <Image className="star" src={claude} alt="" sizes="64px" />
+          <span className="openai" />
+        </div>
         <p>
           Full Stack Developer
           <br />
@@ -166,6 +170,7 @@ export default function Home() {
         <Accordion id="faq" title="Before we start" items={faqs} />
       </main>
       <Footer />
+      <Navigation dock />
     </Motion>
   );
 }

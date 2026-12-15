@@ -12,7 +12,7 @@
 }
 .expertise-intro h2 {
   font:
-    550 clamp(34px, 6vw, 126px)/1.1 "Manrope Variable",
+    550 clamp(34px, 6vw, 126px)/1.1 var(--font-manrope),
     sans-serif;
   letter-spacing: -0.055em;
   text-transform: none;

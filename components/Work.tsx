@@ -1,15 +1,12 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { useRef, useState, type CSSProperties } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { whenMotion } from "./motionLoader";
 import { projects, type Project } from "../content/projects";
 import { Action } from "./Links";
 import Workflow from "./Workflow";
 import "./work.css";
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 function Banner({ project }: { project: Project }) {
   return (
@@ -77,49 +74,58 @@ const heightFor = ({ banner: { width: w, height: h } }: Project) =>
 function Timeline() {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  useGSAP(
-    () => {
-      const space =
-        track.current!.querySelector<HTMLElement>(".scroll-distance")!;
-      const slides = gsap.utils.toArray<HTMLDivElement>(
-        ".banners > div",
-        track.current!,
-      );
-      const timeline = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: track.current,
-          start: "top top",
-          end: () => "+=" + space.offsetHeight,
-          scrub: true,
-          invalidateOnRefresh: true,
-          onUpdate: (trigger) =>
-            setActive(Math.round(trigger.progress * (projects.length - 1))),
-        },
-      });
-      // Each unit of scroll has a short pause either side of the banner wipe.
-      timeline.to({}, { duration: projects.length - 1 }, 0);
-      slides.slice(1).forEach((image, i) => {
-        timeline.fromTo(
-          image,
-          { y: 0, yPercent: 100 },
-          { yPercent: 0, duration: 0.62 },
-          i + 0.19,
+  useEffect(() => {
+    let stopped = false;
+    let revert = () => {};
+    whenMotion().then(({ gsap }) => {
+      if (stopped || !track.current) return;
+      const ctx = gsap.context(() => {
+        const space =
+          track.current!.querySelector<HTMLElement>(".scroll-distance")!;
+        const slides = gsap.utils.toArray<HTMLDivElement>(
+          ".banners > div",
+          track.current!,
         );
-        timeline.fromTo(
-          ".banners",
-          { height: heightFor(projects[i]) },
-          {
-            height: heightFor(projects[i + 1]),
-            duration: 0.62,
-            immediateRender: false,
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: track.current,
+            start: "top top",
+            end: () => "+=" + space.offsetHeight,
+            scrub: true,
+            invalidateOnRefresh: true,
+            onUpdate: (trigger) =>
+              setActive(Math.round(trigger.progress * (projects.length - 1))),
           },
-          i + 0.19,
-        );
-      });
-    },
-    { scope: track },
-  );
+        });
+        // Each unit of scroll has a short pause either side of the banner wipe.
+        timeline.to({}, { duration: projects.length - 1 }, 0);
+        slides.slice(1).forEach((image, i) => {
+          timeline.fromTo(
+            image,
+            { y: 0, yPercent: 100 },
+            { yPercent: 0, duration: 0.62 },
+            i + 0.19,
+          );
+          timeline.fromTo(
+            ".banners",
+            { height: heightFor(projects[i]) },
+            {
+              height: heightFor(projects[i + 1]),
+              duration: 0.62,
+              immediateRender: false,
+            },
+            i + 0.19,
+          );
+        });
+      }, track.current);
+      revert = () => ctx.revert();
+    });
+    return () => {
+      stopped = true;
+      revert();
+    };
+  }, []);
   const current = projects[active];
   return (
     <div
@@ -175,7 +181,7 @@ function Timeline() {
 
 export default function Work() {
   const [animated, setAnimated] = useState<boolean | null>(null);
-  useGSAP(() => {
+  useEffect(() => {
     const media = window.matchMedia(
       "(prefers-reduced-motion: no-preference) and (min-height: 600px)",
     );
@@ -184,20 +190,28 @@ export default function Work() {
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  useGSAP(() => {
+  useEffect(() => {
     if (animated === null) return;
     // Resolve deep links after the interactive layout has replaced the static list.
-    const frame = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-      const anchor = projects.find((p) => "#" + p.slug === location.hash);
-      if (anchor) {
-        document
-          .getElementById(anchor.slug)
-          ?.scrollIntoView({ behavior: "instant" });
-        ScrollTrigger.update();
-      }
+    let frame = 0;
+    let stopped = false;
+    whenMotion().then(({ ScrollTrigger }) => {
+      if (stopped) return;
+      frame = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        const anchor = projects.find((p) => "#" + p.slug === location.hash);
+        if (anchor) {
+          document
+            .getElementById(anchor.slug)
+            ?.scrollIntoView({ behavior: "instant" });
+          ScrollTrigger.update();
+        }
+      });
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+    };
   }, [animated]);
   return (
     <section id="work" className="section">

@@ -43,7 +43,7 @@
   background: #0005;
   color: white;
   font:
-    400 16px/1.55 "Manrope Variable",
+    400 16px/1.55 var(--font-manrope),
     sans-serif;
   border: 1px solid #fff4;
   border-radius: 14px;

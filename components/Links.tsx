@@ -33,9 +33,13 @@ export function Brand() {
     </a>
   );
 }
-export function Navigation() {
+/** `dock`: the phone version, fixed to the bottom of the screen. */
+export function Navigation({ dock }: { dock?: boolean }) {
   return (
-    <nav className="glass">
+    <nav
+      className={dock ? "glass dock" : "glass"}
+      aria-label={dock ? "Sections (bottom bar)" : "Sections"}
+    >
       {sections.map((s) => (
         <a
           key={s}

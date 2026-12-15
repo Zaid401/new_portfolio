@@ -5,7 +5,28 @@ import { vertex, fragment } from "./vortexShaders";
 export default function Vortex() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    // Compile the shader only when the footer first comes near the screen.
     const canvas = ref.current!;
+    let stop: (() => void) | undefined;
+    const gate = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        gate.disconnect();
+        stop = start(canvas);
+      },
+      { rootMargin: "400px 0px" },
+    );
+    gate.observe(canvas);
+    return () => {
+      gate.disconnect();
+      stop?.();
+    };
+  }, []);
+  return <canvas aria-hidden className="vortex" ref={ref} />;
+}
+
+function start(canvas: HTMLCanvasElement) {
+  {
     const footer = canvas.parentElement!;
     const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
     if (!gl) return;
@@ -99,6 +120,5 @@ export default function Vortex() {
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     };
-  }, []);
-  return <canvas aria-hidden className="vortex" ref={ref} />;
+  }
 }

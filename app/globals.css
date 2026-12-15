@@ -18,7 +18,7 @@ p {
   margin: 0;
 }
 body {
-  font-family: "Manrope Variable", sans-serif;
+  font-family: var(--font-manrope), sans-serif;
   background: var(--dark);
   color: #fff;
 }
@@ -126,7 +126,7 @@ h2 span {
 .poster,
 h1,
 h2 {
-  font-family: Anton, Impact, sans-serif;
+  font-family: var(--font-anton), Impact, sans-serif;
   text-transform: uppercase;
   font-weight: 400;
 }
@@ -166,9 +166,10 @@ h2 {
 .wave {
   position: absolute;
   inset: 0 -6%;
-  will-change: transform;
+  will-change: transform, translate;
 }
-.wave svg {
+.wave img {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -215,7 +216,7 @@ h2 {
 }
 .hello {
   font:
-    500 clamp(38px, 4.25vw, 88px)/1 Caveat,
+    500 clamp(38px, 4.25vw, 88px)/1 var(--font-caveat),
     cursive;
   transform: rotate(-7deg);
   display: flex;
@@ -239,8 +240,21 @@ h1 span {
 .role {
   width: 21vw;
 }
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 0.9vw;
+}
 .star {
   width: 3.35vw;
+  height: auto;
+}
+/* OpenAI's mark is a one-colour SVG: paint it white through a mask. */
+.openai {
+  width: 3vw;
+  aspect-ratio: 1;
+  background: #fff;
+  mask: url(/openai-com-logo.svg) center / contain no-repeat;
 }
 .role p {
   font-weight: 700;
@@ -471,11 +485,11 @@ details p {
     padding: 0 15px;
   }
   .poster {
-    top: 132px;
+    top: 92px;
     transform: translateX(-50%) scaleY(1.55);
   }
   .portrait {
-    top: calc(134px + 6vw);
+    top: calc(94px + 6vw);
     width: min(95vw, 55svh);
     height: 73%;
     mask-image: linear-gradient(black 35%, transparent 80%);
@@ -513,6 +527,12 @@ details p {
   .star {
     width: 6vw;
   }
+  .openai {
+    width: 5.4vw;
+  }
+  .marks {
+    gap: 1.8vw;
+  }
   .location,
   .status {
     font-size: 12px;
@@ -543,7 +563,14 @@ details p {
   #about {
     flex-direction: column;
     padding-bottom: 0;
-    background: radial-gradient(ellipse at 60% 76%, #bf3808, transparent 50%);
+    /* Explicit radii: on a tall phone section the default ellipse stretches
+       vertically, so keep it wide and low, behind where the photo fades out. */
+    background: radial-gradient(
+      120% 22% at 50% 84%,
+      #bf3808 0%,
+      #bf380899 35%,
+      transparent 100%
+    );
   }
   #about img {
     flex: none;
@@ -663,6 +690,94 @@ details p {
     from {
       translate: 0 -80px;
       opacity: 0;
+    }
+  }
+}
+
+/* Phones: the section links move from the top of the hero to a bar fixed at
+   the bottom of the screen, within thumb reach. */
+.dock {
+  display: none;
+}
+@media (max-width: 700px) {
+  .hero nav:not(.dock) {
+    display: none;
+  }
+  .dock {
+    display: flex;
+    justify-content: space-around;
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: calc(100% - 2 * var(--inset));
+    max-width: 440px;
+    padding: 0 6px;
+    background:
+      linear-gradient(125deg, #ffffff1f, #ffffff08 50%, #ffffff14), #0a0605b3;
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+  }
+  .dock a {
+    padding: 14px 6px;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.4px;
+  }
+  /* Room so the bar never covers the end of the footer. */
+  body:has(.dock) {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Hero motion in CSS, so it runs before (and without) any JavaScript. The
+   individual translate/rotate properties keep it separate from the transforms
+   GSAP applies once scrolling starts. Eases match GSAP's power3.out/sine.inOut. */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait {
+    animation: hero-rise 0.85s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+  }
+  .intro,
+  .role {
+    animation: hero-rise-fade 0.85s cubic-bezier(0.215, 0.61, 0.355, 1)
+      0.09s backwards;
+  }
+  .role {
+    animation-delay: 0.18s;
+  }
+  .wave {
+    animation: wave-drift 4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+  }
+  .wave:nth-child(2) {
+    --drift: 4% -6%;
+    animation-delay: 0.65s;
+  }
+  .wave:nth-child(3) {
+    animation-delay: 1.3s;
+  }
+  .star {
+    animation: star-spin 22s linear infinite;
+  }
+  @keyframes hero-rise {
+    from {
+      translate: 0 28px;
+    }
+  }
+  @keyframes hero-rise-fade {
+    from {
+      translate: 0 28px;
+      opacity: 0;
+    }
+  }
+  @keyframes wave-drift {
+    to {
+      translate: var(--drift, -4% 6%);
+    }
+  }
+  @keyframes star-spin {
+    to {
+      rotate: 360deg;
     }
   }
 }
