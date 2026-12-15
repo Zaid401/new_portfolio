@@ -2,6 +2,8 @@
 import { useActionState, useEffect, useState, startTransition } from "react";
 import { ImagePlus, UserRound, Save, MapPin, Link2, Users } from "lucide-react";
 import VerifiedSeal from "@/components/VerifiedSeal";
+import OptionSelect from "@/components/OptionSelect";
+import { niches } from "@/app/write/niches";
 
 type Editable = {
   role: "admin" | "writer";
@@ -36,6 +38,14 @@ export default function ProfileForm({
     niche: profile.niche || "",
     verified: !!profile.verified,
   });
+  // A niche outside the list shows as "Other" with its text in the box below.
+  const [choice, setChoice] = useState(
+    !profile.niche
+      ? ""
+      : (niches as readonly string[]).includes(profile.niche)
+        ? profile.niche
+        : "Other",
+  );
   const [picked, pick] = useState("");
   const [error, setError] = useState("");
   const [removing, remove] = useState(false);
@@ -155,29 +165,28 @@ export default function ProfileForm({
               />
             </label>
           </div>
-          <label>
-            Primary niche
-            <input
-              list="niches"
-              maxLength={60}
-              placeholder="Career growth"
-              {...field("niche")}
+          <div>
+            <OptionSelect
+              label="Primary niche"
+              defaultValue={choice}
+              options={[["", "No niche"], ...niches, "Other"]}
+              onChange={(v) => {
+                setChoice(v);
+                setDraft({ ...draft, niche: v === "Other" ? "" : v });
+              }}
             />
-            <datalist id="niches">
-              {[
-                "Business",
-                "Career growth",
-                "Self growth",
-                "Productivity",
-                "Money & finance",
-                "Leadership",
-                "Marketing & sales",
-                "Technology",
-              ].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </datalist>
-          </label>
+            {choice === "Other" && (
+              <input
+                aria-label="Your niche"
+                maxLength={60}
+                placeholder="Type your niche, e.g. Health & fitness"
+                autoFocus={!profile.niche}
+                {...field("niche")}
+                name={undefined}
+              />
+            )}
+            <input type="hidden" name="niche" value={draft.niche} />
+          </div>
           <label>
             Website
             <input

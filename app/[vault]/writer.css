@@ -82,6 +82,21 @@
   margin-top: 6px;
   resize: vertical;
 }
+.desk .writer .pick > button {
+  background: #181717;
+  padding: 10px 12px;
+  border: 1px solid #3d3835;
+  border-radius: 9px;
+  font:
+    400 14px/1.5 "Inter Variable",
+    sans-serif;
+  color: #eee;
+  margin-top: 2px;
+  box-shadow: none;
+}
+.desk .writer .pick [data-placeholder] {
+  color: var(--muted);
+}
 .writer input:read-only {
   color: var(--muted);
 }
