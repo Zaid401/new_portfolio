@@ -1,6 +1,8 @@
-import gsap from "gsap";
+import type { Motion } from "./motionLoader";
 
-export function animateSections() {
+type Gsap = Motion["gsap"];
+
+export function animateSections(gsap: Gsap) {
   gsap.to("#expertise", {
     "--crest": 1,
     ease: "none",
@@ -102,7 +104,7 @@ export function animateSections() {
   });
 }
 
-export function swipeExpertise() {
+export function swipeExpertise(gsap: Gsap) {
   const section = document.querySelector<HTMLElement>(".service-scroll")!;
   const track = section.querySelector<HTMLElement>(".service-track")!;
   const cards = Array.from(track.querySelectorAll<HTMLElement>(".service"));

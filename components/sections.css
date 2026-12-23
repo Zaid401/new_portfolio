@@ -64,7 +64,7 @@
 .platform-stage h2,
 .invitation h2 {
   font:
-    600 clamp(30px, min(5.85vw, 10.5svh), 114px)/1.09 "Manrope Variable",
+    600 clamp(30px, min(5.85vw, 10.5svh), 114px)/1.09 var(--font-manrope),
     sans-serif;
   text-transform: none;
   letter-spacing: -0.056em;
