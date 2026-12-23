@@ -1,5 +1,15 @@
 "use client";
-import { useRef, useState, useEffect, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  useEffect,
+  useTransition,
+  type FormEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import Skeleton from "./Skeleton";
 import {
   LayoutDashboard,
   Inbox,
@@ -45,8 +55,43 @@ export default function DashboardShell({
   const visible = writer ? tabs.filter((t) => writerTabs.includes(t.id)) : tabs;
   const drawer = useRef<HTMLDialogElement>(null),
     confirm = useRef<HTMLDialogElement>(null),
-    search = useRef<HTMLDialogElement>(null);
+    searchDialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
+  // Tabs, filters and paging are all "?…" links or GET forms. Navigating on the
+  // client lets a skeleton stand in while the server renders the next view.
+  const router = useRouter();
+  const [loading, startLoading] = useTransition();
+  const [target, setTarget] = useState<Tab>(view);
+  const current = loading ? target : view;
+  function open(search: string) {
+    const next = new URLSearchParams(search).get("tab");
+    setTarget(
+      tabs.find((t) => t.id === next)?.id ?? (writer ? "blogs" : "overview"),
+    );
+    for (const dialog of [drawer, confirm, searchDialog]) dialog.current?.close();
+    startLoading(() => router.push(location.pathname + search));
+  }
+  function followLink(e: MouseEvent) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey)
+      return;
+    const href = (e.target as Element).closest("a")?.getAttribute("href");
+    if (!href?.startsWith("?")) return;
+    e.preventDefault();
+    open(href);
+  }
+  function followForm(e: FormEvent) {
+    const form = e.target as HTMLFormElement;
+    // Server action and onSubmit forms are left alone.
+    if (
+      e.defaultPrevented ||
+      form.getAttribute("action") ||
+      form.method !== "get"
+    )
+      return;
+    e.preventDefault();
+    const fields = new FormData(form) as unknown as Record<string, string>;
+    open("?" + new URLSearchParams(fields));
+  }
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
       if (
@@ -56,7 +101,7 @@ export default function DashboardShell({
         !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
-        search.current?.showModal();
+        searchDialog.current?.showModal();
       }
     }
     window.addEventListener("keydown", shortcut);
@@ -85,7 +130,7 @@ export default function DashboardShell({
         {visible.map(({ id, label, Icon }) => (
           <a
             key={id}
-            aria-current={view === id ? "page" : undefined}
+            aria-current={current === id ? "page" : undefined}
             aria-label={label}
             title={label}
             href={"?tab=" + id}
@@ -111,7 +156,12 @@ export default function DashboardShell({
     </div>
   );
   return (
-    <div className="desk dark" data-compact={compact}>
+    <div
+      className="desk dark"
+      data-compact={compact}
+      onClick={followLink}
+      onSubmit={followForm}
+    >
       <aside>{sidebar}</aside>
       <dialog
         ref={drawer}
@@ -142,13 +192,13 @@ export default function DashboardShell({
           </button>
           <span>Portfolio</span>
           <ChevronRight size={14} />
-          <b>{tabs.find((t) => t.id === view)?.label}</b>
+          <b>{tabs.find((t) => t.id === current)?.label}</b>
           {!writer && (
             <>
               <button
                 className="finder"
                 aria-label="Search workspace"
-                onClick={() => search.current?.showModal()}
+                onClick={() => searchDialog.current?.showModal()}
               >
                 <Search />
                 <span>Search workspace</span>
@@ -158,7 +208,9 @@ export default function DashboardShell({
             </>
           )}
         </div>
-        <div className="desk-body">{children}</div>
+        <div className="desk-body" aria-busy={loading}>
+          {loading ? <Skeleton view={current} /> : children}
+        </div>
       </main>
       <dialog ref={confirm} className="popup" aria-labelledby="exit-title">
         <LogOut />
@@ -177,8 +229,8 @@ export default function DashboardShell({
           </button>
         </form>
       </dialog>
-      <dialog ref={search} className="popup" aria-label="Search workspace">
-        <form action="" method="get">
+      <dialog ref={searchDialog} className="popup" aria-label="Search workspace">
+        <form method="get">
           <input type="hidden" name="tab" value="enquiries" />
           <input
             autoFocus
@@ -192,7 +244,7 @@ export default function DashboardShell({
           <button
             type="button"
             aria-label="Close search"
-            onClick={() => search.current?.close()}
+            onClick={() => searchDialog.current?.close()}
           >
             <X />
           </button>

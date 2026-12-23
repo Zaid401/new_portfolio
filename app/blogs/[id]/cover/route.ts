@@ -1,6 +1,7 @@
-﻿import { database, NOW_MS } from "@/lib/db";
+﻿import { imageCache } from "@/lib/images";
+import { database, NOW_MS } from "@/lib/db";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -12,7 +13,7 @@ export async function GET(
   const data = rows[0]?.banner;
   return data instanceof Uint8Array
     ? new Response(new Uint8Array(data), {
-        headers: { "Content-Type": "image/webp", "Cache-Control": "no-cache" },
+        headers: { "Content-Type": "image/webp", "Cache-Control": imageCache(request) },
       })
     : new Response(null, { status: 404 });
 }

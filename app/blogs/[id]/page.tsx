@@ -2,12 +2,16 @@ import { meta, absolute, person, Schema, pageNode, trail } from "@/lib/search";
 import { cache } from "react";
 import { post } from "@/lib/posts";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Markdown from "react-markdown";
 import gfm from "remark-gfm";
 import Engage from "./Engage";
 import VerifiedSeal from "@/components/VerifiedSeal";
 import { avatarUrl } from "@/lib/profiles";
 const read = cache(async (id: string) => (await post(id)) ?? notFound());
+// Rendered on first visit, then cached (see the listing page).
+export const revalidate = 60;
+export const generateStaticParams = () => [];
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props) {
   const p = await read((await params).id);
@@ -71,10 +75,12 @@ export default async function Article({ params }: Props) {
       <p className="deck">{p.summary}</p>
       <div className="byline">
         {self && p.publisherAvatar ? (
-          <img
+          <Image
             className="avatar"
             alt=""
             src={avatarUrl(p.publisher!, p.publisherEdited)}
+            width={44}
+            height={44}
           />
         ) : (
           <i>{p.author[0]}</i>
@@ -106,10 +112,15 @@ export default async function Article({ params }: Props) {
       </div>
       <Engage id={p.id} likes={p.likes} views={p.views} title={p.title} />
       {!!p.cover && (
-        <img
+        <Image
           className="cover"
           alt=""
           src={"/blogs/" + p.id + "/cover?v=" + p.updated}
+          width={1600}
+          height={900}
+          sizes="(max-width: 830px) 90vw, 740px"
+          loading="eager"
+          fetchPriority="high"
         />
       )}
       <div className="prose">

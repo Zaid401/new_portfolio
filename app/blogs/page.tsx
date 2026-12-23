@@ -8,7 +8,10 @@ export const metadata = meta(
 import { posts } from "@/lib/posts";
 import { Action } from "@/components/Links";
 import { BookOpen, Eye, Heart } from "lucide-react";
-export const dynamic = "force-dynamic";
+import Image from "next/image";
+// Served from cache; saving a post revalidates it, and scheduled posts
+// appear within a minute.
+export const revalidate = 60;
 export default async function Blogs() {
   const list = await posts();
   return (
@@ -36,7 +39,7 @@ export default async function Blogs() {
           getting better at the work you do, from people who have lived it.
         </p>
       </div>
-      {list.map((p) => (
+      {list.map((p, i) => (
         <a className="story-line" key={p.id} href={"/blogs/" + p.id}>
           <div>
             <small>
@@ -60,7 +63,16 @@ export default async function Blogs() {
             </small>
           </div>
           {!!p.cover && (
-            <img alt="" src={"/blogs/" + p.id + "/cover?v=" + p.updated} />
+            <Image
+              alt=""
+              src={"/blogs/" + p.id + "/cover?v=" + p.updated}
+              width={1600}
+              height={900}
+              sizes="(max-width: 620px) 90vw, 367px"
+              // The first cover is usually the largest paint: fetch it first.
+              loading={i ? "lazy" : "eager"}
+              fetchPriority={i ? "auto" : "high"}
+            />
           )}
         </a>
       ))}
