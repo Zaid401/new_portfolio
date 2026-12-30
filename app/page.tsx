@@ -3,14 +3,14 @@ import { services } from "@/content/portfolio";
 import { projects } from "@/content/projects";
 export const metadata = meta(
   "/",
-  "Lakshay Saxena | Full Stack Developer & AI Automation in Kota",
-  "Hire Lakshay Saxena, a freelance developer in Kota, Rajasthan, for AI automation, custom web apps, React Native development and technology consulting.",
+  "Zaid Khan | Full Stack Developer & AI Automation in Kota",
+  "Hire Zaid Khan, a freelance developer in Kota, Rajasthan, for AI automation, custom web apps, React Native development and technology consulting.",
 );
 import Activity from "../components/Activity";
 import Image from "next/image";
 import { ArrowDown, Globe2 } from "lucide-react";
 import portrait from "../public/hero-section-portrait.png";
-import side from "../public/Wavy-Haired Man in Glasses Cutout.png";
+import side from "../public/about-portrait.png";
 import Footer from "../components/Footer";
 import Platforms from "../components/Platforms";
 import Accordion from "../components/Accordion";
@@ -147,10 +147,10 @@ export default function Home() {
         <section id="about" className="section">
           <div>
             <h2>
-              Meet Lakshay<span>.</span>
+              Meet Zaid<span>.</span>
             </h2>
             <p>
-              I’m Lakshay Saxena, a freelance full stack developer in Kota,
+              I’m Zaid Khan, a freelance full stack developer in Kota,
               Rajasthan, India. I build web and mobile apps and automate work
               like routing enquiries, following up on quotes and scheduling
               posts.
@@ -163,7 +163,7 @@ export default function Home() {
           </div>
           <Image
             src={side}
-            alt="Lakshay in profile"
+            alt="Portrait of Zaid Khan"
             sizes="(max-width:700px) 88vw, 40vw"
           />
         </section>

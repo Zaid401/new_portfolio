@@ -9,8 +9,8 @@ import "./contact.css";
 
 export const metadata = meta(
   "/contact",
-  "Contact Lakshay Saxena | Freelance Developer in Kota",
-  "Discuss your web app, mobile app or AI workflow with Lakshay Saxena in Kota, Rajasthan. Share your goals, existing tools and timeline for a project estimate.",
+  "Contact Zaid Khan | Freelance Developer in Kota",
+  "Discuss your web app, mobile app or AI workflow with Zaid Khan in Kota, Rajasthan. Share your goals, existing tools and timeline for a project estimate.",
 );
 export default async function Contact({
   searchParams,
@@ -25,7 +25,7 @@ export default async function Contact({
       <Schema
         nodes={[
           {
-            ...pageNode("ContactPage", "/contact", "Contact Lakshay Saxena"),
+            ...pageNode("ContactPage", "/contact", "Contact Zaid Khan"),
             about: { "@id": person["@id"] },
           },
           trail(["Contact", "/contact"]),

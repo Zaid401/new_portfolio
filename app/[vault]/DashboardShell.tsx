@@ -25,6 +25,8 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import Notifications, { type Alert } from "./Notifications";
+import { Monogram } from "@/components/Links";
+import { profile } from "@/content/portfolio";
 const tabs = [
   { id: "overview", label: "Overview", Icon: LayoutDashboard },
   { id: "enquiries", label: "Enquiries", Icon: Inbox },
@@ -110,11 +112,9 @@ export default function DashboardShell({
   const sidebar = (
     <div className="side-inner">
       <div className="desk-brand">
-        <svg viewBox="0 0 52 40" aria-hidden>
-          <path d="M11 4H21L12 28H21L18 36H0ZM27 4H52L49 12H30L29 16H47L40 36H21L24 28H33L35 24H19Z" />
-        </svg>
+        <Monogram />
         <div>
-          {writer ? writer.name : "Lakshay Saxena"}
+          {writer ? writer.name : profile.name}
           <small>{writer ? "Writer studio" : "Admin dashboard"}</small>
         </div>
         <button

@@ -1,7 +1,7 @@
 import Activity from "@/components/Activity";
 import { Action } from "@/components/Links";
 import "./journal.css";
-export const metadata = { title: "Field notes · Lakshay Saxena" };
+export const metadata = { title: "Field notes · Zaid Khan" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <main className="journal">

@@ -397,6 +397,8 @@ details p {
 #about img {
   flex: none;
   aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
   width: 43%;
   height: auto;
   mask-image: linear-gradient(black 68%, transparent);
@@ -468,7 +470,7 @@ details p {
     font-size: 16px;
   }
   .brand svg {
-    width: 39px;
+    width: 54px;
   }
   .hero nav {
     width: 100%;

@@ -33,6 +33,7 @@ import {
 import RenderMarkdown from "react-markdown";
 import gfm from "remark-gfm";
 import "./writer.css";
+import { profile } from "@/content/portfolio";
 import type { Post } from "@/lib/posts";
 export default function Editor({
   save,
@@ -57,7 +58,7 @@ export default function Editor({
     "blog-editor-" + (item?.id || "new") + "-" + (item?.updated || 0);
   const [draft, setDraft] = useState({
     title: item?.title || "",
-    author: author || item?.author || "Lakshay Saxena",
+    author: author || item?.author || profile.name,
     summary: item?.summary || "",
     permalink: item?.id || "",
     category: item?.category || "",

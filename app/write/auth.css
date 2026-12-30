@@ -82,7 +82,8 @@
   color: var(--color-text-white);
 }
 .auth-brand svg {
-  width: 24px;
+  width: 28px;
+  height: auto;
 }
 .auth-switch {
   border: 1px solid var(--color-border-button-default);

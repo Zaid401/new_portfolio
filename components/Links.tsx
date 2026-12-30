@@ -17,18 +17,24 @@ export function Roll({ text }: { text: string }) {
     </span>
   );
 }
+/** The ZK monogram; colour and size come from the surrounding styles. */
+export function Monogram() {
+  return (
+    <svg
+      width="72"
+      height="26"
+      viewBox="201 296 1082 391"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M355 296L787 297L740 407L725 416L465 560L396 591L455 589H671L631 687H201L242 586L260 574L425 478L505 428L592 394H314ZM823 297H948L885 447L1089 297H1283L1004 496L1172 687H985L852 537L791 687H666Z" />
+    </svg>
+  );
+}
 export function Brand() {
   return (
     <a className="brand" href="#home" aria-label={profile.name + " home"}>
-      <svg
-        width="52"
-        height="40"
-        viewBox="0 0 52 40"
-        fill="currentColor"
-        aria-hidden
-      >
-        <path d="M11 4H21L12 28H21L18 36H0ZM27 4H52L49 12H30L29 16H47L40 36H21L24 28H33L35 24H19Z" />
-      </svg>
+      <Monogram />
       <span>{profile.name}</span>
     </a>
   );

@@ -52,7 +52,7 @@ export function animateSections(gsap: Gsap) {
       index * 0.33,
     );
   });
-  // Meet Lakshay: copy rises line by line, the CTA pops, and the portrait is
+  // Meet Zaid: copy rises line by line, the CTA pops, and the portrait is
   // revealed bottom-up, then drifts slightly as the section scrolls past.
   const about = gsap.timeline({
     scrollTrigger: { trigger: "#about", start: "top 70%", once: true },

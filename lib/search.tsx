@@ -10,7 +10,7 @@ export const origin = new URL(host.includes("://") ? host : "https://" + host)
 export const absolute = (path: string) => new URL(path, origin).href;
 export const person = {
   "@type": "Person",
-  "@id": absolute("/#lakshay"),
+  "@id": absolute("/#zaid-khan"),
   name: profile.name,
   url: absolute("/"),
   image: absolute("/hero-section-portrait.png"),

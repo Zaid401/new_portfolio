@@ -1,6 +1,8 @@
 import "@fontsource-variable/inter";
 import "./auth.css";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
+import { Monogram } from "@/components/Links";
+import { profile } from "@/content/portfolio";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 /** Top bar + glowing background shared by every writer auth page. */
@@ -21,11 +23,9 @@ export default function AuthShell({
         <header className="auth-top">
           <a className="auth-brand" href="/blogs" aria-label="Field Notes home">
             <span aria-hidden>
-              <svg viewBox="0 0 52 40" fill="currentColor">
-                <path d="M11 4H21L12 28H21L18 36H0ZM27 4H52L49 12H30L29 16H47L40 36H21L24 28H33L35 24H19Z" />
-              </svg>
+              <Monogram />
             </span>
-            <span className="text-headline-semibold">Lakshay Saxena</span>
+            <span className="text-headline-semibold">{profile.name}</span>
           </a>
           {switchTo && (
             <p className="auth-switch text-body-regular">

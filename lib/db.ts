@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS posts(id TEXT PRIMARY KEY,title TEXT,author TEXT,summ
 CREATE TABLE IF NOT EXISTS post_meta(post_id TEXT PRIMARY KEY,category TEXT,tags TEXT,"metaTitle" TEXT,"metaDescription" TEXT);
 CREATE TABLE IF NOT EXISTS readers(post TEXT,reader TEXT,liked INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(post,reader));
 CREATE TABLE IF NOT EXISTS profiles(pid TEXT PRIMARY KEY,role TEXT NOT NULL CHECK(role IN ('admin','writer')),name TEXT NOT NULL,username extensions.citext NOT NULL CONSTRAINT profiles_username UNIQUE,bio TEXT,avatar BYTEA,followers BIGINT NOT NULL DEFAULT 0,website TEXT,location TEXT,verified INTEGER NOT NULL DEFAULT 0,edited BIGINT,niche TEXT);
-INSERT INTO profiles(pid,role,name,username,verified,edited) VALUES('admin','admin','Lakshay Saxena','lakshay',1,0) ON CONFLICT DO NOTHING;
+INSERT INTO profiles(pid,role,name,username,verified,edited) VALUES('admin','admin','Zaid Khan','zaidkhan',1,0) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS accounts(pid TEXT PRIMARY KEY,email extensions.citext NOT NULL CONSTRAINT accounts_email UNIQUE,hash TEXT NOT NULL,created BIGINT,confirmed BIGINT);
 CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,pid TEXT NOT NULL,kind TEXT NOT NULL,expires BIGINT NOT NULL);
 ALTER TABLE enquiries ENABLE ROW LEVEL SECURITY;

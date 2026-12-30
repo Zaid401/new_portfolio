@@ -1,6 +1,6 @@
 export const profile = {
-  name: "Lakshay Saxena",
-  email: "lakshay.social022@gmail.com",
+  name: "Zaid Khan",
+  email: "zaid.social@gmail.com",
 };
 export const sections = ["Work", "Expertise", "About", "Blogs"];
 
