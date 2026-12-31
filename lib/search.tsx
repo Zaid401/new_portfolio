@@ -59,7 +59,7 @@ export function meta(
     },
     twitter: {
       card: "summary_large_image",
-      creator: "@findinglakshay",
+      creator: "@zaid_social",
       title,
       description,
       images,

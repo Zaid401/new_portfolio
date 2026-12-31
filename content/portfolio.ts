@@ -1,13 +1,13 @@
 export const profile = {
   name: "Zaid Khan",
-  email: "zaid.social@gmail.com",
+  email: "zaid.social401@gmail.com",
 };
 export const sections = ["Work", "Expertise", "About", "Blogs"];
 
 export const socials = [
-  { name: "Instagram", href: "https://www.instagram.com/lakshayonsocial/" },
-  { name: "X", href: "https://x.com/findinglakshay" },
-  { name: "LinkedIn", href: "https://www.linkedin.com/in/icodelakshay/" },
+  // { name: "Instagram", href: "https://www.instagram.com/lakshayonsocial/" },
+  { name: "X", href: "https://x.com/zaid_social" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/zaid-khan-5389b6459/" },
 ];
 
 export const services = [
