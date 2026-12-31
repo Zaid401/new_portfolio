@@ -12,3 +12,6 @@ next-env.d.ts
 
 .mcp.json
 supabase/.temp/
+
+# Original screen recordings can show private details; the site uses public/apps
+/assets/Video/

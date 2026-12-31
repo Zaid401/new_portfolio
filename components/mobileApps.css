@@ -215,6 +215,17 @@
   font-weight: 800;
   line-height: 1;
 }
+/* Real icons sit on white, the way a phone shows them. */
+.app-icon[data-image] {
+  overflow: hidden;
+  background: #fff;
+}
+.app-icon img {
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  object-fit: contain;
+}
 .app-icon:not([data-long]) {
   font-size: clamp(25px, 1.9vw, 37px);
 }
@@ -330,7 +341,7 @@
   position: absolute;
   inset: 0;
 }
-.view :is(img, video) {
+.view > :is(img, video) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -380,7 +391,7 @@
     radial-gradient(ellipse 120% 45% at 85% 100%, #ff4d12a6, transparent),
     radial-gradient(ellipse 110% 32% at 10% 0, #7a1c0099, transparent), #0b0807;
 }
-.android .splash {
+.splash.android {
   background:
     radial-gradient(
       ellipse 130% 60% at 0 24%,

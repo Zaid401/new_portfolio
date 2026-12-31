@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LazyMotion, MotionConfig, useInView } from "motion/react";
 import * as m from "motion/react-m";
 import {
@@ -26,19 +26,21 @@ const loadFeatures = () => import("./motionFeatures").then((f) => f.default);
 const ease = [0.22, 0.7, 0.25, 1] as const;
 
 function Icon({ app }: { app: MobileApp }) {
+  if ("src" in app.icon)
+    return (
+      <span className="app-icon" data-image aria-hidden>
+        <Image src={app.icon} alt="" sizes="128px" />
+      </span>
+    );
+  const { mark, background, ink } = app.icon;
   return (
     <span
       className="app-icon"
-      data-long={app.mark.length > 1 || undefined}
-      style={
-        {
-          background: app.colors.background,
-          color: app.colors.ink,
-        } as CSSProperties
-      }
+      data-long={mark.length > 1 || undefined}
+      style={{ background, color: ink }}
       aria-hidden
     >
-      {app.mark}
+      {mark}
     </span>
   );
 }
@@ -112,19 +114,26 @@ function Clip({
   );
 }
 
+/** The phone in front shows the recording: Android when that is all there is. */
+const lead = (app: MobileApp) =>
+  app.android && !app.ios ? "android" : ("ios" as const);
+
 function Phone({
-  platform,
+  position,
   active,
   play,
 }: {
-  platform: "ios" | "android";
+  position: "front" | "back";
   active: number;
   play: boolean;
 }) {
+  const platformOf = (app: MobileApp) =>
+    position === "front" ? lead(app) : lead(app) === "ios" ? "android" : "ios";
   return (
-    <div className={"phone " + platform}>
+    <div className={"phone " + platformOf(apps[active])}>
       <div className="screen">
         {apps.map((app, i) => {
+          const platform = platformOf(app);
           const recording = app[platform];
           return (
             <m.div
@@ -145,7 +154,7 @@ function Phone({
                   play={play && i === active}
                 />
               ) : (
-                <div className="splash">
+                <div className={"splash " + platform}>
                   {platform === "android" ? (
                     <Robot />
                   ) : (
@@ -290,7 +299,7 @@ export default function MobileApps() {
               transition={{ duration: 1.1, ease }}
             >
               <Phone
-                platform="android"
+                position="back"
                 active={active}
                 play={visible && !paused}
               />
@@ -302,7 +311,11 @@ export default function MobileApps() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 1.1, ease }}
             >
-              <Phone platform="ios" active={active} play={visible && !paused} />
+              <Phone
+                position="front"
+                active={active}
+                play={visible && !paused}
+              />
             </m.div>
             {hasClip && (
               <button
