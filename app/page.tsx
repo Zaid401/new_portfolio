@@ -19,6 +19,7 @@ import { profile, faqs } from "../content/portfolio";
 import { Action, Brand, Navigation } from "../components/Links";
 import { Motion, Clock } from "../components/Motion";
 import Expertise from "../components/Expertise";
+import MobileApps from "../components/MobileApps";
 import Work from "../components/Work";
 import Aurora from "../components/Aurora";
 import claude from "../public/claude-ai-logo.png";
@@ -143,6 +144,7 @@ export default function Home() {
         <Hero />
         <Work />
         <Expertise />
+        <MobileApps />
         <Platforms />
         <section id="about" className="section">
           <div>

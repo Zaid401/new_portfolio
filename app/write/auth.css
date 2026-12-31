@@ -73,16 +73,11 @@
   gap: 12px;
 }
 .auth-brand > span:first-child {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--color-accent-500);
-  color: var(--color-text-white);
+  color: var(--color-accent-500);
 }
 .auth-brand svg {
-  width: 28px;
+  display: block;
+  width: 56px;
   height: auto;
 }
 .auth-switch {

@@ -95,13 +95,17 @@
   letter-spacing: -0.025em;
 }
 .desk-brand svg {
-  background: var(--orange);
-  fill: white;
-  width: 35px;
-  height: 35px;
-  border-radius: 10px;
-  padding: 4px;
+  color: var(--orange);
+  width: 52px;
+  height: auto;
   flex: none;
+}
+.desk-brand button svg {
+  color: inherit;
+  width: 24px;
+}
+.desk[data-compact="true"] aside .desk-brand svg {
+  width: 38px;
 }
 .desk-brand small {
   display: block;
