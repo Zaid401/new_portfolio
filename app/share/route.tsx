@@ -16,7 +16,21 @@ export function GET() {
         justifyContent: "space-between",
       }}
     >
-      <div style={{ display: "flex", color: "#ff875b", fontSize: 34 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          color: "#ff875b",
+          fontSize: 34,
+        }}
+      >
+        <svg width="321" height="116" viewBox="201 296 1082 391">
+          <path
+            fill="#ff4d12"
+            d="M355 296L787 297L740 407L725 416L465 560L396 591L455 589H671L631 687H201L242 586L260 574L425 478L505 428L592 394H314ZM823 297H948L885 447L1089 297H1283L1004 496L1172 687H985L852 537L791 687H666Z"
+          />
+        </svg>
         KOTA, RAJASTHAN, INDIA
       </div>
       <div

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { profile, socials, services } from "@/content/portfolio";
+// Link previews, canonical links, the sitemap and emails all use this address.
+// The live site always uses the real domain: a stale Vercel address here breaks
+// the preview image when the link is shared.
 const host =
-  process.env.SITE_URL ||
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-  process.env.VERCEL_URL ||
-  "http://localhost:3000";
+  process.env.VERCEL_ENV === "production"
+    ? "https://www.iamzaid.me"
+    : process.env.SITE_URL ||
+      process.env.VERCEL_URL ||
+      "http://localhost:3000";
 export const origin = new URL(host.includes("://") ? host : "https://" + host)
   .origin;
 export const absolute = (path: string) => new URL(path, origin).href;
